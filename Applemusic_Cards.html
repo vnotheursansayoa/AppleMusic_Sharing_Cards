@@ -763,11 +763,9 @@ body {
 
 .size-chip {
   position: relative;
-  flex: 1 1 0;
-  min-width: 0;
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
-  justify-content: center;
   height: 48px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -778,11 +776,10 @@ body {
   overflow: hidden;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 4px;
-  width: 100%;
+  justify-content: flex-start;
+  gap: 8px;
   height: 32px;
-  padding: 0 8px;
+  padding: 0 16px;
   border: 1px solid var(--md-outline-variant);
   border-radius: var(--shape-xs);
   background: transparent;
@@ -799,6 +796,7 @@ body {
   background: var(--md-secondary-container);
   border-color: var(--md-secondary-container);
   color: var(--md-on-secondary-container);
+  padding: 0 8px;
 }
 
 .size-chip input:focus-visible + .size-chip-visual {
