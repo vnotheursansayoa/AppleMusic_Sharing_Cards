@@ -1222,6 +1222,7 @@ button:disabled::after { display: none; }
         function changeAppearance() {
             const cardElement = $('card');
             cardElement.className = 'card ' + state.theme + ' ' + state.layout + ' ' + state.size;
+            fitPreview();
             const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             if (reduce) {
                 if (window.__cardAnim) { window.__cardAnim.cancel(); window.__cardAnim = null; }
@@ -1234,6 +1235,23 @@ button:disabled::after { display: none; }
                     { duration: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)' }
                 );
             }
+        }
+
+        // 预览自适应：横版大卡片在窄屏缩放到容器宽度；导出时恢复原尺寸
+        function fitPreview() {
+            const card = $('card');
+            const container = document.querySelector('.preview-container');
+            if (!card || !container) return;
+            const available = container.clientWidth - 40;
+            if (!available || available <= 0) return;
+            const presets = state.layout === 'layout-vertical' ? sizePresets.vertical : sizePresets.horizontal;
+            let baseWidth = 0;
+            for (let i = 0; i < presets.length; i++) {
+                if (presets[i].value === state.size) { baseWidth = parseFloat(presets[i].px); break; }
+            }
+            if (!baseWidth) return;
+            const scale = Math.min(1, available / baseWidth);
+            card.style.zoom = scale < 1 ? String(scale) : '';
         }
 
         function updateSizeOptions() {
@@ -1411,9 +1429,11 @@ button:disabled::after { display: none; }
             const t = i18n[currentLang];
             const card = $('card');
             const btn = $('btn-export');
+            const prevZoom = card.style.zoom;
 
             btn.textContent = t.btnExporting;
             setActionEnabled(false);
+            card.style.zoom = '';
 
             // 导出时用不透明底板包裹卡片：圆角处不再透明，避免微信/QQ 压成白底
             const isDark = state.theme === 'theme-dark';
@@ -1462,6 +1482,8 @@ button:disabled::after { display: none; }
                 if (next && next.parentNode === parent) parent.insertBefore(card, next);
                 else parent.appendChild(card);
                 if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+                card.style.zoom = prevZoom;
+                fitPreview();
                 btn.textContent = i18n[currentLang].btnExport;
                 setActionEnabled(true);
             }
@@ -1524,6 +1546,7 @@ button:disabled::after { display: none; }
             });
 
             changeLanguage();
+            window.addEventListener('resize', fitPreview);
         }
 
         init();
