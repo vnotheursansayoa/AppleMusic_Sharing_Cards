@@ -775,6 +775,7 @@ body {
 /* --- 尺寸：M3 filter chips（32dp 视觉 / 48dp 触控） --- */
 .size-row {
   display: flex;
+  justify-content: center;
   gap: 8px;
   margin-top: 8px;
 }
@@ -1000,6 +1001,7 @@ button:disabled::after { display: none; }
 .setting-row {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
 }
 
@@ -1073,7 +1075,7 @@ button:disabled::after { display: none; }
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 0;
   height: 40px;
   padding: 0 8px;
   border-radius: var(--shape-md);
@@ -1088,16 +1090,16 @@ button:disabled::after { display: none; }
 }
 
 .exp-option-icon {
-  position: absolute;
-  left: 3px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 16px;
+  width: 0;
   height: 16px;
+  flex: 0 0 auto;
+  margin-right: 0;
   visibility: hidden;
   opacity: 0;
   fill: currentColor;
-  transition: opacity 150ms var(--ease-standard);
+  transition: width 220ms var(--ease-standard),
+              margin-right 220ms var(--ease-standard),
+              opacity 150ms var(--ease-standard);
 }
 
 .exp-option-text {
@@ -1111,6 +1113,8 @@ button:disabled::after { display: none; }
 }
 
 .exp-option input:checked + .exp-option-inner .exp-option-icon {
+  width: 16px;
+  margin-right: 4px;
   visibility: visible;
   opacity: 1;
 }
@@ -1149,8 +1153,12 @@ button:disabled::after { display: none; }
   .exp-option-inner { transition: none; }
 }
 
-@media (max-width: 359px) {
-  .exp-option-icon { left: 2px; width: 16px; height: 16px; }
+
+/* 英文尺寸标签更长：12px / 12px padding 保证 4 个仍在一行 */
+:lang(en) .size-chip-visual {
+  font-size: 12px;
+  padding-left: 12px;
+  padding-right: 12px;
 }
 
     </style>
@@ -1416,6 +1424,7 @@ button:disabled::after { display: none; }
         const state = Object.assign({}, DEFAULT_STATE, loadPrefs());
         let currentLang = state.lang;
         let currentTrackInfo = null;
+        let firstPaint = true;
 
         function $(id) { return document.getElementById(id); }
 
@@ -1441,14 +1450,25 @@ button:disabled::after { display: none; }
         function changeLanguage() {
             currentLang = state.lang;
             applyI18n();
-            updateSizeOptions();
+            updateSizeOptions(false);
             renderCardText();
         }
 
-        function changeAppearance() {
+        function changeAppearance(animate) {
             const cardElement = $('card');
             cardElement.className = 'card ' + state.theme + ' ' + state.layout + ' ' + state.size;
             fitPreview();
+
+            if (firstPaint) { firstPaint = false; return; }
+            if (animate === false) return;
+            const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reduce || !cardElement.animate) return;
+
+            if (window.__cardAnim) window.__cardAnim.cancel();
+            window.__cardAnim = cardElement.animate(
+                [{ opacity: 0.72, transform: 'scale(0.985)' }, { opacity: 1, transform: 'scale(1)' }],
+                { duration: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)' }
+            );
         }
 
         // 预览自适应：横版大卡片在窄屏缩放到容器宽度；导出时恢复原尺寸
@@ -1468,7 +1488,7 @@ button:disabled::after { display: none; }
             card.style.zoom = scale < 1 ? String(scale) : '';
         }
 
-        function updateSizeOptions() {
+        function updateSizeOptions(animate) {
             const isVertical = state.layout === 'layout-vertical';
             const presets = isVertical ? sizePresets.vertical : sizePresets.horizontal;
             const t = i18n[currentLang];
@@ -1500,7 +1520,7 @@ button:disabled::after { display: none; }
                 });
             });
 
-            changeAppearance();
+            changeAppearance(animate !== false);
         }
 
         function currentSizeLabel() {
