@@ -909,9 +909,9 @@ button:active:not(:disabled)::after { opacity: 0.10; }
 button:focus-visible::after { opacity: 0.10; }
 
 button:disabled {
-  background: var(--md-surface-container-highest) !important;
-  color: var(--md-on-surface-variant) !important;
-  opacity: 0.38;
+  background: color-mix(in srgb, var(--md-on-surface) 12%, transparent) !important;
+  color: color-mix(in srgb, var(--md-on-surface) 38%, transparent) !important;
+  opacity: 1;
   cursor: not-allowed;
   transform: none;
 }
