@@ -1464,14 +1464,7 @@ button:disabled::after { display: none; }
                 if (presets[i].value === state.size) { baseWidth = parseFloat(presets[i].px); break; }
             }
             if (!baseWidth) return;
-            card.style.zoom = '';
-            const baseHeight = card.offsetHeight || 0;
-            let scale = Math.min(1, availableW / baseWidth);
-            if (window.innerWidth <= 700 && baseHeight > 0) {
-                const top = container.getBoundingClientRect().top;
-                const availableH = window.innerHeight - top - 16;
-                if (availableH > 0) scale = Math.min(scale, availableH / baseHeight);
-            }
+            const scale = Math.min(1, availableW / baseWidth);
             card.style.zoom = scale < 1 ? String(scale) : '';
         }
 
@@ -1527,7 +1520,6 @@ button:disabled::after { display: none; }
             if (!currentTrackInfo) {
                 $('c-title').textContent = t.cardDefaultTitle;
                 $('c-desc').textContent = t.cardDefaultDesc;
-                fitPreview();
                 return;
             }
 
@@ -1538,7 +1530,6 @@ button:disabled::after { display: none; }
             if (info.year) descParts.push(info.year);
             if (info.duration) descParts.push(info.duration);
             $('c-desc').textContent = descParts.join(' · ');
-            fitPreview();
         }
 
         // 二维码（CDN 失败时不影响卡片生成）
