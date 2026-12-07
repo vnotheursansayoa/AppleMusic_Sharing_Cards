@@ -1004,8 +1004,8 @@ button:disabled::after { display: none; }
 }
 
 .setting-label {
-  flex: 0 0 76px;
-  width: 76px;
+  flex: 0 0 108px;
+  width: 108px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1040,8 +1040,8 @@ button:disabled::after { display: none; }
 }
 
 .exp-seg {
-  flex: 1 1 auto;
-  min-width: 0;
+  flex: 1 1 190px;
+  max-width: 190px;
   display: flex;
   gap: 2px;
   height: 48px;
@@ -1049,7 +1049,7 @@ button:disabled::after { display: none; }
 
 .exp-option {
   position: relative;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-width: 0;
   height: 48px;
   display: flex;
@@ -1075,7 +1075,7 @@ button:disabled::after { display: none; }
   justify-content: center;
   gap: 4px;
   height: 40px;
-  padding: 0 10px;
+  padding: 0 8px;
   border-radius: var(--shape-md);
   background: var(--md-surface-container-highest);
   color: var(--md-on-surface);
@@ -1088,9 +1088,12 @@ button:disabled::after { display: none; }
 }
 
 .exp-option-icon {
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
   visibility: hidden;
   opacity: 0;
   fill: currentColor;
@@ -1144,6 +1147,10 @@ button:disabled::after { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .exp-option-inner { transition: none; }
+}
+
+@media (max-width: 359px) {
+  .exp-option-icon { left: 2px; width: 16px; height: 16px; }
 }
 
     </style>
@@ -1214,14 +1221,14 @@ button:disabled::after { display: none; }
                         <input type="radio" name="lang" value="zh" aria-label="简体中文" data-i18n-aria-label="langZhAria" checked>
                         <span class="exp-option-inner">
                             <svg class="exp-option-icon" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="m476-80 182-480h84L924-80h-84l-43-122H603L560-80h-84ZM160-200l-56-56 202-202q-35-35-63.5-80T190-640h84q20 39 40 68t48 58q33-33 68.5-92.5T484-720H40v-80h280v-80h80v80h280v80H564q-21 72-63 148t-83 116l96 98-30 82-122-125-202 201Zm468-72h144l-72-204-72 204Z"/></svg>
-                            <span class="exp-option-text">中文</span>
+                            <span class="exp-option-text" data-i18n="langZhShort">中文</span>
                         </span>
                     </label>
                     <label class="exp-option" title="English" data-i18n-title="langEnAria">
                         <input type="radio" name="lang" value="en" aria-label="English" data-i18n-aria-label="langEnAria">
                         <span class="exp-option-inner">
                             <svg class="exp-option-icon" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="m476-80 182-480h84L924-80h-84l-43-122H603L560-80h-84ZM160-200l-56-56 202-202q-35-35-63.5-80T190-640h84q20 39 40 68t48 58q33-33 68.5-92.5T484-720H40v-80h280v-80h80v80h280v80H564q-21 72-63 148t-83 116l96 98-30 82-122-125-202 201Zm468-72h144l-72-204-72 204Z"/></svg>
-                            <span class="exp-option-text">EN</span>
+                            <span class="exp-option-text" data-i18n="langEnShort">EN</span>
                         </span>
                     </label>
                 </div>
@@ -1288,6 +1295,14 @@ button:disabled::after { display: none; }
                 langZhAria: "简体中文",
                 langEnAria: "English",
                 langRowLabel: "语言",
+                langZhShort: "中文",
+                langEnShort: "EN",
+                layoutVertical: "竖版",
+                layoutHorizontal: "横版",
+                themeLight: "白色",
+                themeDark: "暗黑",
+                layoutRowLabel: "排版",
+                themeRowLabel: "主题",
                 cardDefaultTitle: "歌曲名称",
                 cardDefaultDesc: "艺术家 · 年份 · 时长",
                 cardFooterText: "长按或扫描二维码，即可在 Apple Music 中收听此歌曲",
@@ -1326,6 +1341,14 @@ button:disabled::after { display: none; }
                 langZhAria: "Simplified Chinese",
                 langEnAria: "English",
                 langRowLabel: "Language",
+                langZhShort: "Chinese",
+                langEnShort: "English",
+                layoutVertical: "Vert.",
+                layoutHorizontal: "Horiz.",
+                themeLight: "Light",
+                themeDark: "Dark",
+                layoutRowLabel: "Layout",
+                themeRowLabel: "Theme",
                 cardDefaultTitle: "Song Title",
                 cardDefaultDesc: "Artist · Year · Duration",
                 cardFooterText: "Scan or long press to listen on Apple Music",
@@ -1433,15 +1456,22 @@ button:disabled::after { display: none; }
             const card = $('card');
             const container = document.querySelector('.preview-container');
             if (!card || !container) return;
-            const available = container.clientWidth - 40;
-            if (!available || available <= 0) return;
+            const availableW = container.clientWidth - 40;
+            if (!availableW || availableW <= 0) return;
             const presets = state.layout === 'layout-vertical' ? sizePresets.vertical : sizePresets.horizontal;
             let baseWidth = 0;
             for (let i = 0; i < presets.length; i++) {
                 if (presets[i].value === state.size) { baseWidth = parseFloat(presets[i].px); break; }
             }
             if (!baseWidth) return;
-            const scale = Math.min(1, available / baseWidth);
+            card.style.zoom = '';
+            const baseHeight = card.offsetHeight || 0;
+            let scale = Math.min(1, availableW / baseWidth);
+            if (window.innerWidth <= 700 && baseHeight > 0) {
+                const top = container.getBoundingClientRect().top;
+                const availableH = window.innerHeight - top - 16;
+                if (availableH > 0) scale = Math.min(scale, availableH / baseHeight);
+            }
             card.style.zoom = scale < 1 ? String(scale) : '';
         }
 
@@ -1497,6 +1527,7 @@ button:disabled::after { display: none; }
             if (!currentTrackInfo) {
                 $('c-title').textContent = t.cardDefaultTitle;
                 $('c-desc').textContent = t.cardDefaultDesc;
+                fitPreview();
                 return;
             }
 
@@ -1507,6 +1538,7 @@ button:disabled::after { display: none; }
             if (info.year) descParts.push(info.year);
             if (info.duration) descParts.push(info.duration);
             $('c-desc').textContent = descParts.join(' · ');
+            fitPreview();
         }
 
         // 二维码（CDN 失败时不影响卡片生成）
