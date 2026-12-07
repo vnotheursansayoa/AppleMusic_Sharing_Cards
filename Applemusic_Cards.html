@@ -530,12 +530,16 @@
   --shape-full: 999px;
   --cta-bg: var(--md-primary);
   --cta-fg: var(--md-on-primary);
+  --toggle-bg: var(--md-primary-container);
+  --toggle-fg: var(--md-on-primary-container);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --cta-bg: var(--md-primary-container);
     --cta-fg: var(--md-on-primary-container);
+    --toggle-bg: var(--md-primary);
+    --toggle-fg: var(--md-on-primary);
   }
 }
 
@@ -1096,8 +1100,8 @@ button:disabled::after { display: none; }
 }
 
 .exp-option input:checked + .exp-option-inner {
-  background: var(--md-primary-container);
-  color: var(--md-on-primary-container);
+  background: var(--toggle-bg);
+  color: var(--toggle-fg);
   border-radius: var(--shape-full);
 }
 
