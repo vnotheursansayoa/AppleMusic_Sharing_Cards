@@ -759,24 +759,17 @@ body {
   display: flex;
   gap: 8px;
   margin-top: 8px;
-  padding: 0 0 2px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  scroll-snap-type: x proximity;
 }
-
-.size-row::-webkit-scrollbar { display: none; }
 
 .size-chip {
   position: relative;
-  flex: 0 0 auto;
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   align-items: center;
+  justify-content: center;
   height: 48px;
   cursor: pointer;
-  scroll-snap-align: start;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -785,9 +778,11 @@ body {
   overflow: hidden;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
+  width: 100%;
   height: 32px;
-  padding: 0 12px;
+  padding: 0 8px;
   border: 1px solid var(--md-outline-variant);
   border-radius: var(--shape-xs);
   background: transparent;
@@ -821,12 +816,6 @@ body {
 
 .size-chip input:checked + .size-chip-visual .size-chip-check {
   display: block;
-}
-
-.size-chip-px {
-  font-size: 12px;
-  line-height: 16px;
-  opacity: 0.75;
 }
 
 /* --- 操作 --- */
@@ -1023,7 +1012,7 @@ button:disabled::after { display: none; }
                 <label class="choice" title="暗黑主题" data-i18n-title="themeDarkAria">
                     <input type="radio" name="theme" value="theme-dark" aria-label="暗黑主题" data-i18n-aria-label="themeDarkAria" checked>
                     <span class="choice-visual">
-                        <svg class="choice-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+                        <svg class="choice-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg>
                     </span>
                 </label>
             </div>
@@ -1269,7 +1258,6 @@ button:disabled::after { display: none; }
                     '<span class="size-chip-visual">' +
                         '<svg class="size-chip-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>' +
                         '<span class="size-chip-name">' + t[preset.labelKey] + '</span>' +
-                        '<span class="size-chip-px">' + preset.px + '</span>' +
                     '</span>' +
                 '</label>';
             }).join('');
@@ -1286,12 +1274,13 @@ button:disabled::after { display: none; }
         }
 
         function currentSizeLabel() {
-            const input = document.querySelector('#seg-size input[name="size"]:checked');
-            if (!input) return state.size;
-            const visual = input.nextElementSibling;
-            const name = visual.querySelector('.size-chip-name').textContent.trim();
-            const px = visual.querySelector('.size-chip-px').textContent.trim();
-            return (name + '_' + px).replace(/\s/g, '_');
+            const presets = state.layout === 'layout-vertical' ? sizePresets.vertical : sizePresets.horizontal;
+            let preset = null;
+            for (let i = 0; i < presets.length; i++) {
+                if (presets[i].value === state.size) { preset = presets[i]; break; }
+            }
+            if (!preset) return state.size;
+            return (i18n[currentLang][preset.labelKey] + '_' + preset.px).replace(/\s/g, '_');
         }
 
         // 渲染或重绘卡片中心文字（支持语言切换后即时刷新）
