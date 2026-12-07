@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Apple Music 分享卡片 · 网页版（与 APP v1.7 同步：M3 设计系统 + Emil 动效规范；无原生桥接） -->
+<!-- Apple Music 分享卡片 · 网页版 v3（紧凑 M3 控制面板 + 本地偏好保存；无原生桥接） -->
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
@@ -518,19 +518,19 @@
 }
 }
 
-/* ===================== M3 组件 + 动效规范覆盖 ===================== */
+
+/* ===================== 紧凑面板 / M3 组件 v3 ===================== */
+/* ===================== 紧凑控制面板 v3 ===================== */
 :root {
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --shape-xs: 8px;
   --shape-sm: 12px;
-  --shape-md: 16px;
-  --shape-lg: 28px;
+  --shape-lg: 20px;
   --shape-full: 999px;
   --cta-bg: var(--md-primary);
   --cta-fg: var(--md-on-primary);
 }
 
-/* 深色下用 primary-container 承担主按钮：保持品牌红，角色映射不改色值 */
 @media (prefers-color-scheme: dark) {
   :root {
     --cta-bg: var(--md-primary-container);
@@ -544,126 +544,334 @@ body {
   background: var(--md-surface);
   color: var(--md-on-surface);
   font-family: Roboto, "Noto Sans SC", "PingFang SC", sans-serif;
-  padding: 16px 12px calc(16px + env(safe-area-inset-bottom));
+  padding: 12px 12px calc(16px + env(safe-area-inset-bottom));
   min-height: 100vh;
   min-height: 100dvh;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: contain;
 }
 
+/* 卡片是内容产物，保留 Apple 风格字体，不跟 UI 的 Roboto 走 */
+.card {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
 .control-panel {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto 12px;
+  padding: 12px;
   background: var(--md-surface-container-low);
   border-radius: var(--shape-lg);
-  padding: 20px 16px 16px;
   box-shadow: none;
-  margin-bottom: 16px;
 }
 
-.field { margin-bottom: 16px; }
-
-.field-label {
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.4px;
-  color: var(--md-on-surface-variant);
-  margin-bottom: 8px;
+.control-panel,
+.control-panel * {
+  box-sizing: border-box;
 }
 
-input[type="text"] {
-  background: var(--md-surface-container-highest);
-  color: var(--md-on-surface);
-  border: 1px solid var(--md-outline-variant);
-  border-radius: var(--shape-sm);
-  font-size: 16px;
-  min-height: 56px;
-  padding: 0 14px;
-  margin-bottom: 20px;
-  transition: border-color 160ms ease, background-color 160ms ease;
+/* 覆盖旧版 .control-panel label 的全局 label 样式 */
+.control-panel .m3-field label {
+  display: block;
+  margin: 0;
 }
 
-input[type="text"]:focus {
-  border-color: var(--md-primary);
-  box-shadow: inset 0 0 0 1px var(--md-primary);
+.control-panel .choice,
+.control-panel .size-chip {
+  display: flex;
+  margin: 0;
+  font-size: 14px;
+  color: inherit;
 }
 
-/* --- 分段按钮：滑动指示器 --- */
-.seg {
+/* --- 链接输入：M3 filled text field（浮动 label，不占额外高度） --- */
+.url-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.m3-field {
   position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 56px;
   background: var(--md-surface-container-highest);
-  border: 1px solid var(--md-outline-variant);
-  border-radius: var(--shape-full);
-  padding: 2px;
-  gap: 0;
+  border-radius: var(--shape-sm) var(--shape-sm) 0 0;
 }
 
-.seg-indicator {
+.m3-field::after {
+  content: "";
   position: absolute;
-  top: 2px;
-  bottom: 2px;
   left: 0;
-  width: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--md-on-surface);
+  transition: background-color 150ms var(--ease-standard);
+}
+
+.m3-field:focus-within::after {
+  height: 2px;
+  background: var(--md-primary);
+}
+
+.m3-field input {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 24px 16px 4px;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--md-on-surface);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 24px;
+  border-radius: var(--shape-sm) var(--shape-sm) 0 0;
+}
+
+.m3-field input:focus {
+  border: 0;
+  box-shadow: none;
+}
+
+.m3-field label {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--md-on-surface-variant);
+  pointer-events: none;
+  transition: top 150ms var(--ease-standard),
+              font-size 150ms var(--ease-standard),
+              color 150ms var(--ease-standard);
+}
+
+.m3-field input:focus + label,
+.m3-field input:not(:placeholder-shown) + label {
+  top: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--md-primary);
+}
+
+.btn-tonal {
+  flex: 0 0 auto;
+  min-width: 72px;
+  height: 56px;
+  padding: 0 16px;
+  border: 0;
   border-radius: var(--shape-full);
   background: var(--md-secondary-container);
-  transition: transform 220ms var(--ease-out);
+  color: var(--md-on-secondary-container);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* --- 排版 / 主题 / 语言：connected button group（图标 + 文字） --- */
+.choice-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.choice-group {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  gap: 2px;
+  height: 48px;
+  border-radius: var(--shape-full);
+  box-shadow: inset 0 0 0 1px var(--md-outline-variant);
+  overflow: hidden;
+}
+
+.choice {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 48px;
+  display: flex;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.choice input,
+.size-chip input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
   pointer-events: none;
 }
 
-.seg-item {
+.choice-visual {
   position: relative;
-  z-index: 1;
-  min-height: 48px;
-  border-radius: var(--shape-full);
-  border: none;
+  overflow: hidden;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  color: var(--md-on-surface-variant);
+  transition: background-color 150ms var(--ease-standard),
+              color 150ms var(--ease-standard);
+}
+
+.choice:first-child .choice-visual {
+  border-radius: var(--shape-full) var(--shape-xs) var(--shape-xs) var(--shape-full);
+}
+
+.choice:last-child .choice-visual {
+  border-radius: var(--shape-xs) var(--shape-full) var(--shape-full) var(--shape-xs);
+}
+
+.choice input:checked + .choice-visual {
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+
+.choice input:focus-visible + .choice-visual {
+  outline: 2px solid var(--md-primary);
+  outline-offset: -2px;
+}
+
+.choice-icon {
+  width: 22px;
+  height: 22px;
+  display: block;
+  fill: currentColor;
+}
+
+.choice-text {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+/* --- 尺寸：M3 filter chips（32dp 视觉 / 48dp 触控） --- */
+.size-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 0 0 2px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-snap-type: x proximity;
+}
+
+.size-row::-webkit-scrollbar { display: none; }
+
+.size-chip {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  cursor: pointer;
+  scroll-snap-align: start;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.size-chip-visual {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--shape-xs);
   background: transparent;
   color: var(--md-on-surface-variant);
   font-size: 14px;
   font-weight: 500;
-  transition: color 160ms ease;
-  touch-action: manipulation;
-  -webkit-user-select: none;
-  user-select: none;
+  line-height: 20px;
+  transition: background-color 150ms var(--ease-standard),
+              border-color 150ms var(--ease-standard),
+              color 150ms var(--ease-standard);
 }
 
-.seg-item.is-active {
-  background: transparent;
+.size-chip input:checked + .size-chip-visual {
+  background: var(--md-secondary-container);
+  border-color: var(--md-secondary-container);
   color: var(--md-on-secondary-container);
 }
 
-/* --- 尺寸块 --- */
-.chips { gap: 8px; }
-
-.chip {
-  background: var(--md-surface-container-high);
-  border: 1px solid var(--md-outline-variant);
-  border-radius: var(--shape-sm);
-  min-height: 56px;
-  padding: 8px 14px;
-  transition: background-color 160ms ease, border-color 160ms ease;
-  touch-action: manipulation;
-  -webkit-user-select: none;
-  user-select: none;
+.size-chip input:focus-visible + .size-chip-visual {
+  outline: 2px solid var(--md-primary);
+  outline-offset: 2px;
 }
 
-.chip .chip-name { font-size: 14px; font-weight: 500; color: var(--md-on-surface); }
-.chip .chip-px { font-size: 12px; color: var(--md-on-surface-variant); }
-
-.chip.is-active {
-  background: var(--md-secondary-container);
-  border-color: var(--md-secondary-container);
+.size-chip-check {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  display: none;
+  fill: currentColor;
 }
 
-.chip.is-active .chip-name { color: var(--md-on-secondary-container); }
-.chip.is-active .chip-px { color: var(--md-on-secondary-container); opacity: 0.8; }
+.size-chip input:checked + .size-chip-visual .size-chip-check {
+  display: block;
+}
 
-/* --- 按钮 --- */
-button {
+.size-chip-px {
+  font-size: 12px;
+  line-height: 16px;
+  opacity: 0.75;
+}
+
+/* --- 操作 --- */
+.action-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.action-row button {
+  height: 48px;
+  min-height: 48px;
+  padding: 0 16px;
   border-radius: var(--shape-full);
-  min-height: 52px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.btn-primary {
+  background: var(--cta-bg);
+  color: var(--cta-fg);
+  border: 0;
+}
+
+.btn-export { flex: 1.4 1 0; }
+.btn-save-prefs { flex: 1 1 0; }
+
+.btn-outlined {
+  background: transparent;
+  color: var(--md-on-surface-variant);
+  border: 1px solid var(--md-outline-variant);
+}
+
+button {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--shape-full);
+  min-height: 48px;
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0.1px;
-  transition: background-color 160ms ease, color 160ms ease,
-              border-color 160ms ease, transform 120ms var(--ease-out);
+  transition: background-color 150ms var(--ease-standard),
+              color 150ms var(--ease-standard),
+              border-color 150ms var(--ease-standard),
+              transform 150ms var(--ease-standard);
   touch-action: manipulation;
   -webkit-user-select: none;
   user-select: none;
@@ -671,27 +879,22 @@ button {
 
 button:active:not(:disabled) { transform: scale(0.97); }
 
-.btn-primary { background: var(--cta-bg); color: var(--cta-fg); }
-.btn-light {
-  background: var(--md-surface-container-highest);
-  color: var(--md-on-surface);
-  border-color: var(--md-outline-variant);
-}
-.btn-dark {
-  background: transparent;
-  color: var(--md-primary);
-  border-color: var(--md-outline);
-}
-.btn-primary-wide { font-size: 15px; }
-
-button:disabled {
-  background: var(--md-surface-container-highest) !important;
-  color: var(--md-on-surface-variant) !important;
-  opacity: 0.38;
+.choice:active .choice-visual::after,
+.size-chip:active .size-chip-visual::after {
+  opacity: 0.10;
 }
 
-/* M3 状态层：press 12% / hover 8% / focus 10% 的 on-surface 叠加 */
-button { position: relative; overflow: hidden; }
+.choice-visual::after,
+.size-chip-visual::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 100ms ease;
+}
+
 button::after {
   content: "";
   position: absolute;
@@ -701,42 +904,84 @@ button::after {
   pointer-events: none;
   transition: opacity 100ms ease;
 }
-button:active:not(:disabled)::after { opacity: 0.12; }
-button:disabled::after { display: none; }
 
-/* --- hover 只在真有指针时生效（触摸不会粘住） --- */
-@media (hover: hover) and (pointer: fine) {
-  .seg-item:hover,
-  .chip:hover { background: var(--md-surface-container-high); }
-  .seg-item.is-active:hover { background: transparent; }
-  .btn-light:hover:not(:disabled),
-  .btn-dark:hover:not(:disabled) { filter: brightness(0.96); }
-  button:hover:not(:disabled)::after { opacity: 0.08; }
+button:active:not(:disabled)::after { opacity: 0.10; }
+button:focus-visible::after { opacity: 0.10; }
+
+button:disabled {
+  background: var(--md-surface-container-highest) !important;
+  color: var(--md-on-surface-variant) !important;
+  opacity: 0.38;
+  cursor: not-allowed;
+  transform: none;
 }
 
-button:focus-visible::after { opacity: 0.10; }
+button:disabled::after { display: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  button:hover:not(:disabled)::after { opacity: 0.08; }
+  .choice:hover .choice-visual::after,
+  .size-chip:hover .size-chip-visual::after {
+    opacity: 0.08;
+  }
+}
 
 :focus-visible {
   outline: 2px solid var(--md-primary);
   outline-offset: 2px;
 }
 
-#loading { color: var(--md-primary); font-size: 13px; }
-
-/* --- 卡片：只过渡颜色，不锁 height/width --- */
-.card {
-  transition: background-color 200ms ease, color 200ms ease;
+/* --- Snackbar（inverse surface，无图标，单行） --- */
+.snackbar {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 20;
+  max-width: 400px;
+  min-height: 48px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  background: var(--md-inverse-surface);
+  color: var(--md-inverse-on-surface);
+  border-radius: var(--shape-xs);
+  font-size: 14px;
+  line-height: 20px;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 200ms var(--ease-standard),
+              transform 200ms var(--ease-standard);
 }
-.card .cover-area { transition: background-color 200ms ease; }
-.card .cover-area img { transition: none; }
-.card .card-title { transition: none; }
-.preview-container { overscroll-behavior: contain; }
 
-/* --- 减少动态 --- */
+.snackbar.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  /* 保留颜色与透明度过渡，只去掉位移/缩放 */
-  .seg-indicator { transition: none; }
+  button,
+  .choice-visual,
+  .size-chip-visual,
+  .m3-field label,
+  .m3-field::after,
+  .snackbar {
+    transition: none;
+  }
   button:active:not(:disabled) { transform: none; }
+}
+
+@media (max-width: 480px) {
+  body { padding: 12px; }
+  .control-panel { padding: 12px; }
+}
+
+@media (max-width: 359px) {
+  .choice-row { flex-wrap: wrap; }
+  .choice-group { flex: 1 1 calc(50% - 4px); }
+  .choice-group:last-child { flex: 1 1 100%; }
 }
 
     </style>
@@ -744,46 +989,66 @@ button:focus-visible::after { opacity: 0.10; }
 <body>
 
     <div class="control-panel">
-        <label class="field-label" data-i18n="inputLabel">请输入 Apple Music 分享链接：</label>
-        <input type="text" id="music-url" data-i18n-placeholder="inputPlaceholder" placeholder="粘贴链接后点击生成卡片...">
+        <div class="url-row">
+            <div class="m3-field">
+                <input type="text" id="music-url" inputmode="url" autocomplete="off" spellcheck="false" placeholder=" ">
+                <label for="music-url" data-i18n="inputLabel">Apple Music 分享链接</label>
+            </div>
+            <button class="btn-tonal" id="btn-generate" onclick="generateCard()" data-i18n="btnGenerate">生成</button>
+        </div>
 
-        <div class="field">
-            <span class="field-label" data-i18n="layoutLabel">卡片排版：</span>
-            <div class="seg" id="seg-layout" role="radiogroup"><span class="seg-indicator"></span>
-                <button type="button" class="seg-item" data-value="layout-vertical" role="radio" aria-checked="false" data-i18n="layoutVertical">竖版排版</button>
-                <button type="button" class="seg-item is-active" data-value="layout-horizontal" role="radio" aria-checked="true" data-i18n="layoutHorizontal">横版排版</button>
+        <div class="choice-row">
+            <div class="choice-group" role="radiogroup" aria-label="卡片排版" data-i18n-aria-label="layoutGroupLabel">
+                <label class="choice" title="竖版排版" data-i18n-title="layoutVerticalAria">
+                    <input type="radio" name="layout" value="layout-vertical" aria-label="竖版排版" data-i18n-aria-label="layoutVerticalAria">
+                    <span class="choice-visual">
+                        <svg class="choice-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 13H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h16c.55 0 1-.45 1-1v-6c0-.55-.45-1-1-1zm0-10H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h16c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1z"/></svg>
+                    </span>
+                </label>
+                <label class="choice" title="横版排版" data-i18n-title="layoutHorizontalAria">
+                    <input type="radio" name="layout" value="layout-horizontal" aria-label="横版排版" data-i18n-aria-label="layoutHorizontalAria" checked>
+                    <span class="choice-visual">
+                        <svg class="choice-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.33 20H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2h1.33c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2zM11 18V6c0-1.1.9-2 2-2h1.33c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H13c-1.1 0-2-.9-2-2zm9.33 2H19c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2h1.33c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2z"/></svg>
+                    </span>
+                </label>
+            </div>
+
+            <div class="choice-group" role="radiogroup" aria-label="卡片主题" data-i18n-aria-label="themeGroupLabel">
+                <label class="choice" title="白色主题" data-i18n-title="themeLightAria">
+                    <input type="radio" name="theme" value="theme-light" aria-label="白色主题" data-i18n-aria-label="themeLightAria">
+                    <span class="choice-visual">
+                        <svg class="choice-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0 .39-.39.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0 .39-.39.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41.39.39 1.03.39 1.41 0l1.06-1.06zM7.05 18.36c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41.39.39 1.03.39 1.41 0l1.06-1.06z"/></svg>
+                    </span>
+                </label>
+                <label class="choice" title="暗黑主题" data-i18n-title="themeDarkAria">
+                    <input type="radio" name="theme" value="theme-dark" aria-label="暗黑主题" data-i18n-aria-label="themeDarkAria" checked>
+                    <span class="choice-visual">
+                        <svg class="choice-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+                    </span>
+                </label>
+            </div>
+
+            <div class="choice-group" role="radiogroup" aria-label="界面语言" data-i18n-aria-label="langGroupLabel">
+                <label class="choice" title="简体中文" data-i18n-title="langZhAria">
+                    <input type="radio" name="lang" value="zh" aria-label="简体中文" data-i18n-aria-label="langZhAria" checked>
+                    <span class="choice-visual"><span class="choice-text">中文</span></span>
+                </label>
+                <label class="choice" title="English" data-i18n-title="langEnAria">
+                    <input type="radio" name="lang" value="en" aria-label="English" data-i18n-aria-label="langEnAria">
+                    <span class="choice-visual"><span class="choice-text">EN</span></span>
+                </label>
             </div>
         </div>
 
-        <div class="field">
-            <span class="field-label" data-i18n="themeLabel">卡片主题：</span>
-            <div class="seg" id="seg-theme" role="radiogroup"><span class="seg-indicator"></span>
-                <button type="button" class="seg-item" data-value="theme-light" role="radio" aria-checked="false" data-i18n="themeLight">白色主题</button>
-                <button type="button" class="seg-item is-active" data-value="theme-dark" role="radio" aria-checked="true" data-i18n="themeDark">暗黑主题</button>
-            </div>
-        </div>
+        <div class="size-row" id="seg-size" role="radiogroup" aria-label="卡片尺寸" data-i18n-aria-label="sizeGroupLabel"></div>
 
-        <div class="field">
-            <span class="field-label" data-i18n="sizeLabel">卡片尺寸：</span>
-            <div class="chips" id="seg-size" role="radiogroup"></div>
-        </div>
-
-        <div class="field">
-            <span class="field-label" data-i18n="langLabel">语言 / Language：</span>
-            <div class="seg" id="seg-lang" role="radiogroup"><span class="seg-indicator"></span>
-                <button type="button" class="seg-item is-active" data-value="zh" role="radio" aria-checked="true">简体中文</button>
-                <button type="button" class="seg-item" data-value="en" role="radio" aria-checked="false">English</button>
-            </div>
-        </div>
-
-        <div id="loading" data-i18n="loading">正在获取歌曲信息...</div>
-        <div class="btn-group btn-group-main">
-            <button class="btn-primary btn-primary-wide" id="btn-export" onclick="exportImage()" disabled data-i18n="btnExport">导出为图片</button>
-        </div>
-        <div class="btn-group">
-            <button class="btn-light" id="btn-generate" onclick="generateCard()" data-i18n="btnGenerate">生成卡片</button>
+        <div class="action-row">
+            <button class="btn-primary btn-export" id="btn-export" onclick="exportImage()" disabled data-i18n="btnExport">导出图片</button>
+            <button class="btn-outlined btn-save-prefs" id="btn-save-prefs" onclick="savePreferences()" data-i18n="btnSavePrefs">保存偏好</button>
         </div>
     </div>
+
+    <div class="snackbar" id="snackbar" role="status" aria-live="polite"></div>
 
     <!-- 预览区域 -->
     <div class="preview-container">
@@ -809,25 +1074,31 @@ button:focus-visible::after { opacity: 0.10; }
         </div>
     </div>
 
+
     <script>
         // 国际化文本字典
         const i18n = {
             zh: {
                 pageTitle: "Apple Music 分享卡片生成器",
-                inputLabel: "请输入 Apple Music 分享链接：",
-                inputPlaceholder: "粘贴链接后点击生成卡片...",
-                layoutLabel: "卡片排版：",
-                layoutVertical: "竖版排版",
-                layoutHorizontal: "横版排版",
-                themeLabel: "卡片主题：",
-                themeLight: "白色主题",
-                themeDark: "暗黑主题",
-                sizeLabel: "卡片尺寸：",
-                langLabel: "语言 / Language：",
-                loading: "正在获取歌曲信息...",
-                btnGenerate: "生成卡片",
-                btnExport: "导出为图片",
-                btnExporting: "正在生成图片...",
+                inputLabel: "Apple Music 分享链接",
+                btnGenerate: "生成",
+                btnLoading: "获取中…",
+                btnExport: "导出图片",
+                btnExporting: "正在生成…",
+                btnSavePrefs: "保存偏好",
+                btnSaved: "已保存",
+                prefsSaved: "偏好已保存，下次打开会自动恢复",
+                prefsSaveFail: "保存失败，浏览器可能禁用了本地存储",
+                layoutGroupLabel: "卡片排版",
+                themeGroupLabel: "卡片主题",
+                langGroupLabel: "界面语言",
+                sizeGroupLabel: "卡片尺寸",
+                layoutVerticalAria: "竖版排版",
+                layoutHorizontalAria: "横版排版",
+                themeLightAria: "白色主题",
+                themeDarkAria: "暗黑主题",
+                langZhAria: "简体中文",
+                langEnAria: "English",
                 cardDefaultTitle: "歌曲名称",
                 cardDefaultDesc: "艺术家 · 年份 · 时长",
                 cardFooterText: "长按或扫描二维码，即可在 Apple Music 中收听此歌曲",
@@ -846,20 +1117,25 @@ button:focus-visible::after { opacity: 0.10; }
             },
             en: {
                 pageTitle: "Apple Music Share Card Generator",
-                inputLabel: "Enter Apple Music share link:",
-                inputPlaceholder: "Paste link and click generate...",
-                layoutLabel: "Card Layout:",
-                layoutVertical: "Vertical",
-                layoutHorizontal: "Horizontal",
-                themeLabel: "Card Theme:",
-                themeLight: "Light Theme",
-                themeDark: "Dark Theme",
-                sizeLabel: "Card Size:",
-                langLabel: "Language / 语言：",
-                loading: "Fetching song info...",
-                btnGenerate: "Generate Card",
-                btnExport: "Export Image",
-                btnExporting: "Generating...",
+                inputLabel: "Apple Music link",
+                btnGenerate: "Generate",
+                btnLoading: "Loading…",
+                btnExport: "Export image",
+                btnExporting: "Exporting…",
+                btnSavePrefs: "Save prefs",
+                btnSaved: "Saved",
+                prefsSaved: "Preferences saved",
+                prefsSaveFail: "Couldn't save. Local storage may be disabled.",
+                layoutGroupLabel: "Card layout",
+                themeGroupLabel: "Card theme",
+                langGroupLabel: "Interface language",
+                sizeGroupLabel: "Card size",
+                layoutVerticalAria: "Vertical layout",
+                layoutHorizontalAria: "Horizontal layout",
+                themeLightAria: "Light theme",
+                themeDarkAria: "Dark theme",
+                langZhAria: "Simplified Chinese",
+                langEnAria: "English",
                 cardDefaultTitle: "Song Title",
                 cardDefaultDesc: "Artist · Year · Duration",
                 cardFooterText: "Scan or long press to listen on Apple Music",
@@ -878,15 +1154,15 @@ button:focus-visible::after { opacity: 0.10; }
             }
         };
 
-        // 尺寸预设配置 (改为依赖多语言key)
+        // 尺寸预设配置
         const sizePresets = {
-            vertical:[
+            vertical: [
                 { value: 'size-v-classic', labelKey: 'sizeClassic', px: '340px' },
                 { value: 'size-v-slim', labelKey: 'sizeSlim', px: '300px' },
                 { value: 'size-v-square', labelKey: 'sizeSquare', px: '360px' },
                 { value: 'size-v-large', labelKey: 'sizeLarge', px: '400px' }
             ],
-            horizontal:[
+            horizontal: [
                 { value: 'size-h-classic', labelKey: 'sizeClassic', px: '580px' },
                 { value: 'size-h-wide', labelKey: 'sizeWide', px: '680px' },
                 { value: 'size-h-compact', labelKey: 'sizeCompact', px: '500px' },
@@ -894,75 +1170,83 @@ button:focus-visible::after { opacity: 0.10; }
             ]
         };
 
-        let currentLang = 'zh';
-        let currentTrackInfo = null;
-        const state = { layout: 'layout-horizontal', theme: 'theme-dark', size: 'size-h-compact', lang: 'zh' }; // 用于缓存当前解析出的歌曲信息
+        // 偏好：按浏览器/设备保存
+        const PREFS_KEY = 'amc:prefs:v1';
+        const DEFAULT_STATE = {
+            layout: 'layout-horizontal',
+            theme: 'theme-dark',
+            size: 'size-h-compact',
+            lang: 'zh'
+        };
+        const VALID = {
+            layout: ['layout-vertical', 'layout-horizontal'],
+            theme: ['theme-light', 'theme-dark'],
+            lang: ['zh', 'en']
+        };
 
-        // 切换多语言
-        function changeLanguage() {
-            currentLang = state.lang;
+        function loadPrefs() {
+            try {
+                const raw = localStorage.getItem(PREFS_KEY);
+                if (!raw) return {};
+                const p = JSON.parse(raw) || {};
+                const out = {};
+                if (VALID.layout.indexOf(p.layout) !== -1) out.layout = p.layout;
+                if (VALID.theme.indexOf(p.theme) !== -1) out.theme = p.theme;
+                if (VALID.lang.indexOf(p.lang) !== -1) out.lang = p.lang;
+                if (typeof p.size === 'string' && /^size-[vh]-[a-z]+$/.test(p.size)) out.size = p.size;
+                return out;
+            } catch (e) {
+                return {};
+            }
+        }
+
+        const state = Object.assign({}, DEFAULT_STATE, loadPrefs());
+        let currentLang = state.lang;
+        let currentTrackInfo = null;
+
+        function $(id) { return document.getElementById(id); }
+
+        function applyI18n() {
             const t = i18n[currentLang];
-            
             document.title = t.pageTitle;
             document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
 
-            // 更新常规标签和文本
-            document.querySelectorAll('[data-i18n]').forEach(el => {
+            document.querySelectorAll('[data-i18n]').forEach(function (el) {
                 const key = el.getAttribute('data-i18n');
                 if (t[key]) el.textContent = t[key];
             });
-
-            // 更新输入框的 placeholder
-            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-                const key = el.getAttribute('data-i18n-placeholder');
-                if (t[key]) el.placeholder = t[key];
+            document.querySelectorAll('[data-i18n-aria-label]').forEach(function (el) {
+                const key = el.getAttribute('data-i18n-aria-label');
+                if (t[key]) el.setAttribute('aria-label', t[key]);
             });
+            document.querySelectorAll('[data-i18n-title]').forEach(function (el) {
+                const key = el.getAttribute('data-i18n-title');
+                if (t[key]) el.setAttribute('title', t[key]);
+            });
+        }
 
+        function changeLanguage() {
+            currentLang = state.lang;
+            applyI18n();
             updateSizeOptions();
-            renderCardText(); // 动态渲染卡片中间的文本内容
-            if (typeof repaintSegs === 'function') repaintSegs();
+            renderCardText();
         }
 
-        function paintSeg(id, val) {
-            const box = document.getElementById(id);
-            if (!box) return;
-            const items = box.querySelectorAll('.seg-item');
-            let active = null;
-            for (let i = 0; i < items.length; i++) {
-                const on = items[i].dataset.value === val;
-                items[i].classList.toggle('is-active', on);
-                items[i].setAttribute('aria-checked', on ? 'true' : 'false');
-                if (on) active = items[i];
+        function changeAppearance() {
+            const cardElement = $('card');
+            cardElement.className = 'card ' + state.theme + ' ' + state.layout + ' ' + state.size;
+            const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reduce) {
+                if (window.__cardAnim) { window.__cardAnim.cancel(); window.__cardAnim = null; }
+                return;
             }
-            const ind = box.querySelector('.seg-indicator');
-            if (ind && active) {
-                const boxRect = box.getBoundingClientRect();
-                const actRect = active.getBoundingClientRect();
-                ind.style.width = actRect.width + 'px';
-                ind.style.transform = 'translateX(' + (actRect.left - boxRect.left - box.clientLeft) + 'px)';
+            if (cardElement.animate) {
+                if (window.__cardAnim) window.__cardAnim.cancel();
+                window.__cardAnim = cardElement.animate(
+                    [{ opacity: 0.72, transform: 'scale(0.985)' }, { opacity: 1, transform: 'scale(1)' }],
+                    { duration: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)' }
+                );
             }
-        }
-
-        function repaintSegs() {
-            paintSeg('seg-layout', state.layout);
-            paintSeg('seg-theme', state.theme);
-            paintSeg('seg-lang', state.lang);
-        }
-
-        window.addEventListener('resize', repaintSegs);
-
-        function bindSeg(id, key, onchange) {
-            const box = document.getElementById(id);
-            box.addEventListener('click', function (e) {
-                const btn = e.target.closest('.seg-item');
-                if (!btn) return;
-                const val = btn.dataset.value;
-                if (state[key] === val) return;
-                state[key] = val;
-                paintSeg(id, val);
-                onchange(val);
-            });
-            paintSeg(id, state[key]);
         }
 
         function updateSizeOptions() {
@@ -976,38 +1260,37 @@ button:focus-visible::after { opacity: 0.10; }
             }
             if (!keep) state.size = presets[0].value;
 
-            const box = document.getElementById('seg-size');
+            const box = $('seg-size');
             box.innerHTML = presets.map(function (preset) {
                 const on = preset.value === state.size;
-                return '<button type="button" class="chip' + (on ? ' is-active' : '') + '"' +
-                       ' data-value="' + preset.value + '" role="radio" aria-checked="' + on + '">' +
-                       '<span class="chip-name">' + t[preset.labelKey] + '</span>' +
-                       '<span class="chip-px">' + preset.px + '</span></button>';
+                const label = t[preset.labelKey] + ' ' + preset.px;
+                return '<label class="size-chip" title="' + label + '">' +
+                    '<input type="radio" name="size" value="' + preset.value + '"' + (on ? ' checked' : '') + ' aria-label="' + label + '">' +
+                    '<span class="size-chip-visual">' +
+                        '<svg class="size-chip-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>' +
+                        '<span class="size-chip-name">' + t[preset.labelKey] + '</span>' +
+                        '<span class="size-chip-px">' + preset.px + '</span>' +
+                    '</span>' +
+                '</label>';
             }).join('');
+
+            box.querySelectorAll('input[name="size"]').forEach(function (radio) {
+                radio.addEventListener('change', function () {
+                    if (!radio.checked) return;
+                    state.size = radio.value;
+                    changeAppearance();
+                });
+            });
 
             changeAppearance();
         }
 
-        function changeAppearance() {
-            const cardElement = document.getElementById('card');
-            cardElement.className = 'card ' + state.theme + ' ' + state.layout + ' ' + state.size;
-            const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (reduce) {
-                if (window.__cardAnim) { window.__cardAnim.cancel(); window.__cardAnim = null; }
-            } else if (cardElement.animate) {
-                if (window.__cardAnim) window.__cardAnim.cancel();
-                window.__cardAnim = cardElement.animate(
-                    [{ opacity: 0.72, transform: 'scale(0.985)' }, { opacity: 1, transform: 'scale(1)' }],
-                    { duration: 180, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }
-                );
-            }
-        }
-
         function currentSizeLabel() {
-            const chip = document.querySelector('#seg-size .chip.is-active');
-            if (!chip) return state.size;
-            const name = chip.querySelector('.chip-name').textContent.trim();
-            const px = chip.querySelector('.chip-px').textContent.trim();
+            const input = document.querySelector('#seg-size input[name="size"]:checked');
+            if (!input) return state.size;
+            const visual = input.nextElementSibling;
+            const name = visual.querySelector('.size-chip-name').textContent.trim();
+            const px = visual.querySelector('.size-chip-px').textContent.trim();
             return (name + '_' + px).replace(/\s/g, '_');
         }
 
@@ -1016,33 +1299,34 @@ button:focus-visible::after { opacity: 0.10; }
             const t = i18n[currentLang];
 
             if (!currentTrackInfo) {
-                // 如果还未生成真实卡片，显示默认文字
-                document.getElementById('c-title').textContent = t.cardDefaultTitle;
-                document.getElementById('c-desc').textContent = t.cardDefaultDesc;
+                $('c-title').textContent = t.cardDefaultTitle;
+                $('c-desc').textContent = t.cardDefaultDesc;
                 return;
             }
 
-            // 如果已有抓取的歌曲数据，则根据当前语言规范排版
-            const { title, artist, year, duration } = currentTrackInfo;
-            
-            // 中文加书名号，英文直接显示
-            document.getElementById('c-title').textContent = currentLang === 'zh' ? `《${title}》` : title;
+            const info = currentTrackInfo;
+            $('c-title').textContent = currentLang === 'zh' ? '《' + info.title + '》' : info.title;
 
-            // 描述：艺术家 · 年份 · 时长
-            let descParts =[artist];
-            if (year) descParts.push(year);
-            if (duration) descParts.push(duration);
-            document.getElementById('c-desc').textContent = descParts.join(' · ');
+            let descParts = [info.artist];
+            if (info.year) descParts.push(info.year);
+            if (info.duration) descParts.push(info.duration);
+            $('c-desc').textContent = descParts.join(' · ');
         }
 
-        let qrcode = new QRCode(document.getElementById("qrcode"), {
-            text: "https://music.apple.com",
-            width: 200,
-            height: 200,
-            colorDark: "#000000",
-            colorLight: "#ffffff",
-            correctLevel: QRCode.CorrectLevel.M
-        });
+        // 二维码（CDN 失败时不影响卡片生成）
+        let qrcode = null;
+        try {
+            qrcode = new QRCode(document.getElementById('qrcode'), {
+                text: "https://music.apple.com",
+                width: 200,
+                height: 200,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        } catch (e) {
+            console.warn('QRCode init failed', e);
+        }
 
         // 格式化毫秒为 mm:ss
         function formatDuration(ms) {
@@ -1050,7 +1334,7 @@ button:focus-visible::after { opacity: 0.10; }
             const totalSeconds = Math.floor(ms / 1000);
             const minutes = Math.floor(totalSeconds / 60);
             const seconds = totalSeconds % 60;
-            return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            return minutes + ':' + seconds.toString().padStart(2, '0');
         }
 
         function parseAppleMusicUrl(urlInput) {
@@ -1065,13 +1349,15 @@ button:focus-visible::after { opacity: 0.10; }
                 }
                 if (!fetchId) return null;
                 return { id: fetchId, country: country };
-            } catch (e) { return null; }
+            } catch (e) {
+                return null;
+            }
         }
 
         function fetchViaJs(meta) {
-            return fetch(`https://itunes.apple.com/lookup?id=${meta.id}&country=${meta.country}`)
-                .then(r => r.json())
-                .then(data => {
+            return fetch('https://itunes.apple.com/lookup?id=' + meta.id + '&country=' + meta.country)
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
                     if (!data.results || !data.results.length) throw new Error(i18n[currentLang].alertNotFound);
                     const track = data.results[0];
                     return {
@@ -1085,7 +1371,7 @@ button:focus-visible::after { opacity: 0.10; }
         }
 
         function setActionEnabled(on) {
-            const a = document.getElementById('btn-export');
+            const a = $('btn-export');
             if (a) a.disabled = !on;
         }
 
@@ -1096,20 +1382,27 @@ button:focus-visible::after { opacity: 0.10; }
                 year: track.year,
                 duration: track.duration
             };
-            document.getElementById('c-cover').src = track.cover;
+            $('c-cover').src = track.cover;
             renderCardText();
-            qrcode.clear();
-            qrcode.makeCode(urlInput);
+            if (qrcode) {
+                qrcode.clear();
+                qrcode.makeCode(urlInput);
+            }
             setActionEnabled(true);
         }
 
         async function generateCard() {
             const t = i18n[currentLang];
-            const urlInput = document.getElementById('music-url').value.trim();
+            const urlInput = $('music-url').value.trim();
 
-            if (!urlInput) { alert(t.alertEmptyLink); return; }
+            if (!urlInput) {
+                alert(t.alertEmptyLink);
+                return;
+            }
 
-            document.getElementById('loading').style.display = 'block';
+            const genBtn = $('btn-generate');
+            genBtn.disabled = true;
+            genBtn.textContent = t.btnLoading;
             setActionEnabled(false);
 
             try {
@@ -1121,32 +1414,34 @@ button:focus-visible::after { opacity: 0.10; }
                 console.error(error);
                 alert(t.alertFetchFail + error.message);
             } finally {
-                document.getElementById('loading').style.display = 'none';
+                genBtn.disabled = false;
+                genBtn.textContent = i18n[currentLang].btnGenerate;
+                setActionEnabled(!!currentTrackInfo);
             }
         }
 
         async function exportImage() {
             const t = i18n[currentLang];
-            const card = document.getElementById('card');
-            const btn = document.getElementById('btn-export');
+            const card = $('card');
+            const btn = $('btn-export');
 
             btn.textContent = t.btnExporting;
             setActionEnabled(false);
 
             // 导出时用不透明底板包裹卡片：圆角处不再透明，避免微信/QQ 压成白底
             const isDark = state.theme === 'theme-dark';
-            const plateColor = isDark ? '#0a0a0a' : '#f2f2f7';
+            const coverBg = getComputedStyle(card).getPropertyValue('--cover-bg').trim();
+            const plateColor = coverBg || (isDark ? '#0a0a0a' : '#f2f2f7');
 
             const parent = card.parentNode;
             const next = card.nextSibling;
-            // 零边距：只把卡片移出滚动容器，画布底色直接垫在圆角后面
             const wrap = document.createElement('div');
             wrap.style.cssText = 'position:fixed;left:0;top:0;z-index:-1;margin:0;padding:0;background:transparent;';
             wrap.appendChild(card);
             document.body.appendChild(wrap);
 
             try {
-                await new Promise(r => setTimeout(r, 80));
+                await new Promise(function (r) { setTimeout(r, 80); });
 
                 const canvas = await html2canvas(card, {
                     useCORS: true,
@@ -1165,7 +1460,8 @@ button:focus-visible::after { opacity: 0.10; }
                 const themeName = isDark ? 'Dark' : 'Light';
                 const sizeLabel = currentSizeLabel();
                 const stamp = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
-                const fileName = `AppleMusic_${themeName}_${sizeLabel}_${stamp}.png`;
+                const fileName = 'AppleMusic_' + themeName + '_' + sizeLabel + '_' + stamp + '.png';
+
                 const link = document.createElement('a');
                 link.download = fileName;
                 link.href = imgData;
@@ -1179,37 +1475,72 @@ button:focus-visible::after { opacity: 0.10; }
                 if (next && next.parentNode === parent) parent.insertBefore(card, next);
                 else parent.appendChild(card);
                 if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
-                btn.textContent = t.btnExport;
+                btn.textContent = i18n[currentLang].btnExport;
                 setActionEnabled(true);
             }
         }
 
-        // 初始化：默认 横版 + 暗黑 + 简体中文 + 紧凑 500px
-        state.layout = 'layout-horizontal';
-        state.theme = 'theme-dark';
-        state.size = 'size-h-compact';
-        state.lang = 'zh';
-        currentLang = 'zh';
+        let snackbarTimer = null;
+        function showSnackbar(message) {
+            const el = $('snackbar');
+            if (!el) return;
+            el.textContent = message;
+            el.classList.add('is-visible');
+            clearTimeout(snackbarTimer);
+            snackbarTimer = setTimeout(function () {
+                el.classList.remove('is-visible');
+            }, 4000);
+        }
 
-        bindSeg('seg-layout', 'layout', function () { updateSizeOptions(); });
-        bindSeg('seg-theme', 'theme', function () { changeAppearance(); });
-        bindSeg('seg-lang', 'lang', function (v) { currentLang = v; changeLanguage(); });
-
-        document.getElementById('seg-size').addEventListener('click', function (e) {
-            const btn = e.target.closest('.chip');
-            if (!btn) return;
-            state.size = btn.dataset.value;
-            const chips = document.querySelectorAll('#seg-size .chip');
-            for (let i = 0; i < chips.length; i++) {
-                const on = chips[i].dataset.value === state.size;
-                chips[i].classList.toggle('is-active', on);
-                chips[i].setAttribute('aria-checked', on ? 'true' : 'false');
+        function savePreferences() {
+            try {
+                localStorage.setItem(PREFS_KEY, JSON.stringify(state));
+                const btn = $('btn-save-prefs');
+                btn.textContent = i18n[currentLang].btnSaved;
+                clearTimeout(window.__prefsBtnTimer);
+                window.__prefsBtnTimer = setTimeout(function () {
+                    btn.textContent = i18n[currentLang].btnSavePrefs;
+                }, 1600);
+                showSnackbar(i18n[currentLang].prefsSaved);
+            } catch (e) {
+                console.error(e);
+                showSnackbar(i18n[currentLang].prefsSaveFail);
             }
-            changeAppearance();
-        });
+        }
 
-        changeLanguage();
-        requestAnimationFrame(function () { requestAnimationFrame(repaintSegs); });
+        function syncRadios() {
+            ['layout', 'theme', 'lang'].forEach(function (name) {
+                const value = state[name];
+                document.querySelectorAll('input[name="' + name + '"]').forEach(function (radio) {
+                    radio.checked = (radio.value === value);
+                });
+            });
+        }
+
+        function init() {
+            syncRadios();
+
+            ['layout', 'theme', 'lang'].forEach(function (name) {
+                document.querySelectorAll('input[name="' + name + '"]').forEach(function (radio) {
+                    radio.addEventListener('change', function () {
+                        if (!radio.checked) return;
+                        state[name] = radio.value;
+                        if (name === 'layout') {
+                            updateSizeOptions();
+                        } else if (name === 'theme') {
+                            changeAppearance();
+                        } else {
+                            changeLanguage();
+                        }
+                    });
+                });
+            });
+
+            changeLanguage();
+        }
+
+        init();
+
     </script>
 </body>
 </html>
