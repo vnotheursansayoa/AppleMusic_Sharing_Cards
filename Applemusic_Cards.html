@@ -672,8 +672,8 @@ body {
   padding: 0 16px;
   border: 0;
   border-radius: var(--shape-full);
-  background: var(--md-secondary-container);
-  color: var(--md-on-secondary-container);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
   font-size: 14px;
   font-weight: 500;
 }
@@ -811,9 +811,9 @@ body {
 }
 
 .size-chip input:checked + .size-chip-visual {
-  background: var(--md-secondary-container);
-  border-color: var(--md-secondary-container);
-  color: var(--md-on-secondary-container);
+  background: var(--toggle-bg);
+  border-color: var(--toggle-bg);
+  color: var(--toggle-fg);
   padding: 0 8px;
 }
 
@@ -1017,8 +1017,8 @@ button:disabled::after { display: none; }
   height: 40px;
   flex: 0 0 40px;
   border-radius: var(--shape-full);
-  background: var(--md-secondary-container);
-  color: var(--md-on-secondary-container);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1044,14 +1044,14 @@ button:disabled::after { display: none; }
   min-width: 0;
   display: flex;
   gap: 2px;
-  height: 56px;
+  height: 48px;
 }
 
 .exp-option {
   position: relative;
   flex: 1 1 auto;
   min-width: 0;
-  height: 56px;
+  height: 48px;
   display: flex;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -1074,25 +1074,27 @@ button:disabled::after { display: none; }
   align-items: center;
   justify-content: center;
   gap: 4px;
-  height: 56px;
-  padding: 0 12px;
+  height: 40px;
+  padding: 0 10px;
   border-radius: var(--shape-md);
   background: var(--md-surface-container-highest);
   color: var(--md-on-surface);
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 500;
-  line-height: 24px;
+  line-height: 20px;
   transition: background-color 150ms var(--ease-standard),
               color 150ms var(--ease-standard),
-              border-radius 350ms cubic-bezier(0.42, 1.67, 0.21, 0.90);
+              border-radius 250ms var(--ease-standard);
 }
 
 .exp-option-icon {
-  width: 24px;
-  height: 24px;
-  flex: 0 0 24px;
-  display: none;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  visibility: hidden;
+  opacity: 0;
   fill: currentColor;
+  transition: opacity 150ms var(--ease-standard);
 }
 
 .exp-option-text {
@@ -1106,7 +1108,8 @@ button:disabled::after { display: none; }
 }
 
 .exp-option input:checked + .exp-option-inner .exp-option-icon {
-  display: block;
+  visibility: visible;
+  opacity: 1;
 }
 
 .exp-option input:focus-visible + .exp-option-inner {
@@ -1423,18 +1426,6 @@ button:disabled::after { display: none; }
             const cardElement = $('card');
             cardElement.className = 'card ' + state.theme + ' ' + state.layout + ' ' + state.size;
             fitPreview();
-            const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (reduce) {
-                if (window.__cardAnim) { window.__cardAnim.cancel(); window.__cardAnim = null; }
-                return;
-            }
-            if (cardElement.animate) {
-                if (window.__cardAnim) window.__cardAnim.cancel();
-                window.__cardAnim = cardElement.animate(
-                    [{ opacity: 0.72, transform: 'scale(0.985)' }, { opacity: 1, transform: 'scale(1)' }],
-                    { duration: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)' }
-                );
-            }
         }
 
         // 预览自适应：横版大卡片在窄屏缩放到容器宽度；导出时恢复原尺寸
