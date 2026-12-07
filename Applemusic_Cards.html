@@ -1,8 +1,9 @@
 <!DOCTYPE html>
+<!-- Apple Music 分享卡片 · 网页版（与 APP v1.7 同步：M3 设计系统 + Emil 动效规范；无原生桥接） -->
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Apple Music 分享卡片生成器</title>
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -50,11 +51,94 @@
             font-size: 14px;
             outline: none;
             font-family: inherit;
-            transition: border-color 0.2s;
+            transition: border-color 160ms ease;
         }
 
         input[type="text"]:focus, select:focus {
             border-color: #fa243c;
+        }
+
+        .field {
+            margin-bottom: 14px;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 13px;
+            color: #98989d;
+            margin-bottom: 8px;
+        }
+
+        .seg {
+            display: flex;
+            gap: 4px;
+            background: #1c1c1e;
+            border: 1px solid #3a3a3c;
+            border-radius: 12px;
+            padding: 3px;
+        }
+
+        .seg-item {
+            flex: 1;
+            min-height: 40px;
+            padding: 0 8px;
+            border-radius: 9px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: #ebebf5;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .seg-item.is-active {
+            background: #fa243c;
+            color: #ffffff;
+        }
+
+        .chips {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .chip {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 2px;
+            min-height: 50px;
+            padding: 8px 12px;
+            border-radius: 12px;
+            border: 1px solid #3a3a3c;
+            background: #1c1c1e;
+            color: #ebebf5;
+            cursor: pointer;
+        }
+
+        .chip-name {
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .chip-px {
+            font-size: 12px;
+            color: #98989d;
+            line-height: 1.2;
+        }
+
+        .chip.is-active {
+            border-color: #fa243c;
+            background: rgba(250, 36, 60, 0.16);
+        }
+
+        .chip.is-active .chip-px {
+            color: #ff8a95;
         }
 
         .settings-group {
@@ -77,21 +161,17 @@
 
         button {
             flex: 1;
-            padding: 12px;
+            box-sizing: border-box;
+            min-height: 48px;
+            padding: 0 12px;
             border-radius: 8px;
-            border: none;
+            border: 1px solid transparent;
             font-size: 15px;
             font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        button:hover:not(:disabled) {
-            transform: translateY(-1px);
-        }
-
-        button:active:not(:disabled) {
-            transform: translateY(0);
         }
 
         .btn-generate {
@@ -104,8 +184,32 @@
             color: #000000;
         }
 
+        .btn-primary {
+            background: linear-gradient(135deg, #fa243c 0%, #d91a2e 100%);
+            color: #ffffff;
+        }
+
+        .btn-light {
+            background-color: #ffffff;
+            color: #000000;
+        }
+
+        .btn-dark {
+            background-color: #3a3a3c;
+            color: #ffffff;
+            border-color: #48484a;
+        }
+
+        .btn-primary-wide {
+            font-size: 16px;
+        }
+
+        .btn-group-main {
+            margin-top: 18px;
+        }
+
         button:disabled {
-            background-color: #3a3a3c !important;
+            background: #3a3a3c !important;
             color: #636366 !important;
             cursor: not-allowed;
             transform: none;
@@ -183,7 +287,7 @@
             box-shadow: 0 20px 40px rgba(0,0,0,0.5);
             color: var(--text-main);
             position: relative;
-            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: background-color 200ms ease, color 200ms ease;
             
             display: flex; 
             width: var(--card-width) !important;
@@ -234,7 +338,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            transition: background-color 0.3s, padding 0.35s;
+            transition: background-color 200ms ease;
         }
 
         .cover-area img {
@@ -242,7 +346,6 @@
             border-radius: 8px;
             object-fit: cover;
             box-shadow: 0 8px 24px rgba(0,0,0,0.3);
-            transition: all 0.35s;
             width: var(--cover-size) !important;
             height: var(--cover-size) !important;
             min-width: var(--cover-size) !important;
@@ -265,7 +368,7 @@
             line-height: 1.4;
             word-wrap: break-word;
             overflow-wrap: break-word;
-            transition: font-size 0.35s;
+            transition: none;
         }
 
         .card-desc {
@@ -283,7 +386,7 @@
             align-items: center;
             gap: 16px;
             background-color: var(--footer-bg);
-            transition: background-color 0.3s, border-color 0.3s;
+            transition: background-color 200ms ease, border-color 200ms ease;
         }
 
         .qr-wrapper {
@@ -341,57 +444,350 @@
             .control-panel { padding: 16px; }
             .settings-group { grid-template-columns: 1fr; }
         }
+    
+/* ===================== M3 tokens (seed #FA243C, 算法生成) ===================== */
+:root {
+  --md-primary: #bf0025;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #ffdad8;
+  --md-on-primary-container: #410006;
+  --md-secondary: #775655;
+  --md-on-secondary: #ffffff;
+  --md-secondary-container: #ffdad8;
+  --md-on-secondary-container: #2c1514;
+  --md-tertiary: #735a2e;
+  --md-on-tertiary: #ffffff;
+  --md-tertiary-container: #ffdeaa;
+  --md-on-tertiary-container: #271900;
+  --md-error: #ba1a1a;
+  --md-on-error: #ffffff;
+  --md-error-container: #ffdad6;
+  --md-on-error-container: #410002;
+  --md-background: #fffbff;
+  --md-on-background: #201a1a;
+  --md-surface: #fffbff;
+  --md-on-surface: #201a1a;
+  --md-surface-variant: #f4dddc;
+  --md-on-surface-variant: #534342;
+  --md-outline: #857372;
+  --md-outline-variant: #d7c1c0;
+  --md-inverse-surface: #362f2e;
+  --md-inverse-on-surface: #fbeeed;
+  --md-inverse-primary: #ffb3b0;
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #fef1ef;
+  --md-surface-container: #f8ebea;
+  --md-surface-container-high: #f2e5e4;
+  --md-surface-container-highest: #ede0de;
+}
+
+@media (prefers-color-scheme: dark) {
+:root {
+  --md-primary: #ffb3b0;
+  --md-on-primary: #68000f;
+  --md-primary-container: #93001a;
+  --md-on-primary-container: #ffdad8;
+  --md-secondary: #e7bdba;
+  --md-on-secondary: #442928;
+  --md-secondary-container: #5d3f3e;
+  --md-on-secondary-container: #ffdad8;
+  --md-tertiary: #e3c28c;
+  --md-on-tertiary: #412d05;
+  --md-tertiary-container: #5a4319;
+  --md-on-tertiary-container: #ffdeaa;
+  --md-error: #ffb4ab;
+  --md-on-error: #690005;
+  --md-error-container: #93000a;
+  --md-on-error-container: #ffb4ab;
+  --md-background: #201a1a;
+  --md-on-background: #ede0de;
+  --md-surface: #201a1a;
+  --md-on-surface: #ede0de;
+  --md-surface-variant: #534342;
+  --md-on-surface-variant: #d7c1c0;
+  --md-outline: #a08c8b;
+  --md-outline-variant: #534342;
+  --md-inverse-surface: #ede0de;
+  --md-inverse-on-surface: #362f2e;
+  --md-inverse-primary: #bf0025;
+  --md-surface-container-lowest: #120d0d;
+  --md-surface-container-low: #201a1a;
+  --md-surface-container: #251e1e;
+  --md-surface-container-high: #2f2828;
+  --md-surface-container-highest: #3a3333;
+}
+}
+
+/* ===================== M3 组件 + 动效规范覆盖 ===================== */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --shape-sm: 12px;
+  --shape-md: 16px;
+  --shape-lg: 28px;
+  --shape-full: 999px;
+  --cta-bg: var(--md-primary);
+  --cta-fg: var(--md-on-primary);
+}
+
+/* 深色下用 primary-container 承担主按钮：保持品牌红，角色映射不改色值 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cta-bg: var(--md-primary-container);
+    --cta-fg: var(--md-on-primary-container);
+  }
+}
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  background: var(--md-surface);
+  color: var(--md-on-surface);
+  font-family: Roboto, "Noto Sans SC", "PingFang SC", sans-serif;
+  padding: 16px 12px calc(16px + env(safe-area-inset-bottom));
+  min-height: 100vh;
+  min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+}
+
+.control-panel {
+  background: var(--md-surface-container-low);
+  border-radius: var(--shape-lg);
+  padding: 20px 16px 16px;
+  box-shadow: none;
+  margin-bottom: 16px;
+}
+
+.field { margin-bottom: 16px; }
+
+.field-label {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+  color: var(--md-on-surface-variant);
+  margin-bottom: 8px;
+}
+
+input[type="text"] {
+  background: var(--md-surface-container-highest);
+  color: var(--md-on-surface);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--shape-sm);
+  font-size: 16px;
+  min-height: 56px;
+  padding: 0 14px;
+  margin-bottom: 20px;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+input[type="text"]:focus {
+  border-color: var(--md-primary);
+  box-shadow: inset 0 0 0 1px var(--md-primary);
+}
+
+/* --- 分段按钮：滑动指示器 --- */
+.seg {
+  position: relative;
+  background: var(--md-surface-container-highest);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--shape-full);
+  padding: 2px;
+  gap: 0;
+}
+
+.seg-indicator {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  width: 0;
+  border-radius: var(--shape-full);
+  background: var(--md-secondary-container);
+  transition: transform 220ms var(--ease-out);
+  pointer-events: none;
+}
+
+.seg-item {
+  position: relative;
+  z-index: 1;
+  min-height: 48px;
+  border-radius: var(--shape-full);
+  border: none;
+  background: transparent;
+  color: var(--md-on-surface-variant);
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 160ms ease;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.seg-item.is-active {
+  background: transparent;
+  color: var(--md-on-secondary-container);
+}
+
+/* --- 尺寸块 --- */
+.chips { gap: 8px; }
+
+.chip {
+  background: var(--md-surface-container-high);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--shape-sm);
+  min-height: 56px;
+  padding: 8px 14px;
+  transition: background-color 160ms ease, border-color 160ms ease;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.chip .chip-name { font-size: 14px; font-weight: 500; color: var(--md-on-surface); }
+.chip .chip-px { font-size: 12px; color: var(--md-on-surface-variant); }
+
+.chip.is-active {
+  background: var(--md-secondary-container);
+  border-color: var(--md-secondary-container);
+}
+
+.chip.is-active .chip-name { color: var(--md-on-secondary-container); }
+.chip.is-active .chip-px { color: var(--md-on-secondary-container); opacity: 0.8; }
+
+/* --- 按钮 --- */
+button {
+  border-radius: var(--shape-full);
+  min-height: 52px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+  transition: background-color 160ms ease, color 160ms ease,
+              border-color 160ms ease, transform 120ms var(--ease-out);
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+button:active:not(:disabled) { transform: scale(0.97); }
+
+.btn-primary { background: var(--cta-bg); color: var(--cta-fg); }
+.btn-light {
+  background: var(--md-surface-container-highest);
+  color: var(--md-on-surface);
+  border-color: var(--md-outline-variant);
+}
+.btn-dark {
+  background: transparent;
+  color: var(--md-primary);
+  border-color: var(--md-outline);
+}
+.btn-primary-wide { font-size: 15px; }
+
+button:disabled {
+  background: var(--md-surface-container-highest) !important;
+  color: var(--md-on-surface-variant) !important;
+  opacity: 0.38;
+}
+
+/* M3 状态层：press 12% / hover 8% / focus 10% 的 on-surface 叠加 */
+button { position: relative; overflow: hidden; }
+button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 100ms ease;
+}
+button:active:not(:disabled)::after { opacity: 0.12; }
+button:disabled::after { display: none; }
+
+/* --- hover 只在真有指针时生效（触摸不会粘住） --- */
+@media (hover: hover) and (pointer: fine) {
+  .seg-item:hover,
+  .chip:hover { background: var(--md-surface-container-high); }
+  .seg-item.is-active:hover { background: transparent; }
+  .btn-light:hover:not(:disabled),
+  .btn-dark:hover:not(:disabled) { filter: brightness(0.96); }
+  button:hover:not(:disabled)::after { opacity: 0.08; }
+}
+
+button:focus-visible::after { opacity: 0.10; }
+
+:focus-visible {
+  outline: 2px solid var(--md-primary);
+  outline-offset: 2px;
+}
+
+#loading { color: var(--md-primary); font-size: 13px; }
+
+/* --- 卡片：只过渡颜色，不锁 height/width --- */
+.card {
+  transition: background-color 200ms ease, color 200ms ease;
+}
+.card .cover-area { transition: background-color 200ms ease; }
+.card .cover-area img { transition: none; }
+.card .card-title { transition: none; }
+.preview-container { overscroll-behavior: contain; }
+
+/* --- 减少动态 --- */
+@media (prefers-reduced-motion: reduce) {
+  /* 保留颜色与透明度过渡，只去掉位移/缩放 */
+  .seg-indicator { transition: none; }
+  button:active:not(:disabled) { transform: none; }
+}
+
     </style>
 </head>
 <body>
 
     <div class="control-panel">
-        <label data-i18n="inputLabel">请输入 Apple Music 分享链接：</label>
+        <label class="field-label" data-i18n="inputLabel">请输入 Apple Music 分享链接：</label>
         <input type="text" id="music-url" data-i18n-placeholder="inputPlaceholder" placeholder="粘贴链接后点击生成卡片...">
 
-        <div class="settings-group">
-            <div class="setting-item">
-                <label data-i18n="layoutLabel">卡片排版：</label>
-                <select id="layout-select" onchange="updateSizeOptions(); changeAppearance();">
-                    <option value="layout-vertical" data-i18n="layoutVertical">竖版排版</option>
-                    <option value="layout-horizontal" data-i18n="layoutHorizontal">横版排版</option>
-                </select>
-            </div>
-            <div class="setting-item">
-                <label data-i18n="themeLabel">卡片主题：</label>
-                <select id="theme-select" onchange="changeAppearance()">
-                    <option value="theme-light" data-i18n="themeLight">白色主题</option>
-                    <option value="theme-dark" data-i18n="themeDark">暗黑主题</option>
-                </select>
+        <div class="field">
+            <span class="field-label" data-i18n="layoutLabel">卡片排版：</span>
+            <div class="seg" id="seg-layout" role="radiogroup"><span class="seg-indicator"></span>
+                <button type="button" class="seg-item" data-value="layout-vertical" role="radio" aria-checked="false" data-i18n="layoutVertical">竖版排版</button>
+                <button type="button" class="seg-item is-active" data-value="layout-horizontal" role="radio" aria-checked="true" data-i18n="layoutHorizontal">横版排版</button>
             </div>
         </div>
 
-        <div class="settings-group">
-            <div class="setting-item">
-                <label data-i18n="langLabel">语言 / Language：</label>
-                <select id="lang-select" onchange="changeLanguage()">
-                    <option value="zh">简体中文</option>
-                    <option value="en">English</option>
-                </select>
+        <div class="field">
+            <span class="field-label" data-i18n="themeLabel">卡片主题：</span>
+            <div class="seg" id="seg-theme" role="radiogroup"><span class="seg-indicator"></span>
+                <button type="button" class="seg-item" data-value="theme-light" role="radio" aria-checked="false" data-i18n="themeLight">白色主题</button>
+                <button type="button" class="seg-item is-active" data-value="theme-dark" role="radio" aria-checked="true" data-i18n="themeDark">暗黑主题</button>
             </div>
-            <div class="setting-item">
-                <label data-i18n="sizeLabel">卡片尺寸：</label>
-                <select id="size-select" onchange="changeAppearance()">
-                    <!-- 由 JS 动态填充 -->
-                </select>
+        </div>
+
+        <div class="field">
+            <span class="field-label" data-i18n="sizeLabel">卡片尺寸：</span>
+            <div class="chips" id="seg-size" role="radiogroup"></div>
+        </div>
+
+        <div class="field">
+            <span class="field-label" data-i18n="langLabel">语言 / Language：</span>
+            <div class="seg" id="seg-lang" role="radiogroup"><span class="seg-indicator"></span>
+                <button type="button" class="seg-item is-active" data-value="zh" role="radio" aria-checked="true">简体中文</button>
+                <button type="button" class="seg-item" data-value="en" role="radio" aria-checked="false">English</button>
             </div>
         </div>
 
         <div id="loading" data-i18n="loading">正在获取歌曲信息...</div>
+        <div class="btn-group btn-group-main">
+            <button class="btn-primary btn-primary-wide" id="btn-export" onclick="exportImage()" disabled data-i18n="btnExport">导出为图片</button>
+        </div>
         <div class="btn-group">
-            <button class="btn-generate" id="btn-generate" onclick="generateCard()" data-i18n="btnGenerate">生成卡片</button>
-            <button class="btn-export" id="btn-export" onclick="exportImage()" disabled data-i18n="btnExport">导出为图片</button>
+            <button class="btn-light" id="btn-generate" onclick="generateCard()" data-i18n="btnGenerate">生成卡片</button>
         </div>
     </div>
 
     <!-- 预览区域 -->
     <div class="preview-container">
-        <div class="card theme-light layout-vertical size-v-classic" id="card">
+        <div class="card theme-dark layout-horizontal size-h-compact" id="card">
             <div class="cover-area">
                 <img id="c-cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAMLCwgAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==" crossorigin="anonymous" alt="封面">
             </div>
@@ -499,11 +895,12 @@
         };
 
         let currentLang = 'zh';
-        let currentTrackInfo = null; // 用于缓存当前解析出的歌曲信息
+        let currentTrackInfo = null;
+        const state = { layout: 'layout-horizontal', theme: 'theme-dark', size: 'size-h-compact', lang: 'zh' }; // 用于缓存当前解析出的歌曲信息
 
         // 切换多语言
         function changeLanguage() {
-            currentLang = document.getElementById('lang-select').value;
+            currentLang = state.lang;
             const t = i18n[currentLang];
             
             document.title = t.pageTitle;
@@ -512,7 +909,7 @@
             // 更新常规标签和文本
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
-                if (t[key]) el.innerHTML = t[key];
+                if (t[key]) el.textContent = t[key];
             });
 
             // 更新输入框的 placeholder
@@ -523,30 +920,95 @@
 
             updateSizeOptions();
             renderCardText(); // 动态渲染卡片中间的文本内容
+            if (typeof repaintSegs === 'function') repaintSegs();
+        }
+
+        function paintSeg(id, val) {
+            const box = document.getElementById(id);
+            if (!box) return;
+            const items = box.querySelectorAll('.seg-item');
+            let active = null;
+            for (let i = 0; i < items.length; i++) {
+                const on = items[i].dataset.value === val;
+                items[i].classList.toggle('is-active', on);
+                items[i].setAttribute('aria-checked', on ? 'true' : 'false');
+                if (on) active = items[i];
+            }
+            const ind = box.querySelector('.seg-indicator');
+            if (ind && active) {
+                const boxRect = box.getBoundingClientRect();
+                const actRect = active.getBoundingClientRect();
+                ind.style.width = actRect.width + 'px';
+                ind.style.transform = 'translateX(' + (actRect.left - boxRect.left - box.clientLeft) + 'px)';
+            }
+        }
+
+        function repaintSegs() {
+            paintSeg('seg-layout', state.layout);
+            paintSeg('seg-theme', state.theme);
+            paintSeg('seg-lang', state.lang);
+        }
+
+        window.addEventListener('resize', repaintSegs);
+
+        function bindSeg(id, key, onchange) {
+            const box = document.getElementById(id);
+            box.addEventListener('click', function (e) {
+                const btn = e.target.closest('.seg-item');
+                if (!btn) return;
+                const val = btn.dataset.value;
+                if (state[key] === val) return;
+                state[key] = val;
+                paintSeg(id, val);
+                onchange(val);
+            });
+            paintSeg(id, state[key]);
         }
 
         function updateSizeOptions() {
-            const layoutSelect = document.getElementById('layout-select');
-            const sizeSelect = document.getElementById('size-select');
-            const isVertical = layoutSelect.value === 'layout-vertical';
+            const isVertical = state.layout === 'layout-vertical';
             const presets = isVertical ? sizePresets.vertical : sizePresets.horizontal;
             const t = i18n[currentLang];
 
-            sizeSelect.innerHTML = presets.map(preset => 
-                `<option value="${preset.value}">${t[preset.labelKey]} ${preset.px}</option>`
-            ).join('');
+            let keep = false;
+            for (let i = 0; i < presets.length; i++) {
+                if (presets[i].value === state.size) { keep = true; break; }
+            }
+            if (!keep) state.size = presets[0].value;
 
-            sizeSelect.selectedIndex = 0;
+            const box = document.getElementById('seg-size');
+            box.innerHTML = presets.map(function (preset) {
+                const on = preset.value === state.size;
+                return '<button type="button" class="chip' + (on ? ' is-active' : '') + '"' +
+                       ' data-value="' + preset.value + '" role="radio" aria-checked="' + on + '">' +
+                       '<span class="chip-name">' + t[preset.labelKey] + '</span>' +
+                       '<span class="chip-px">' + preset.px + '</span></button>';
+            }).join('');
+
             changeAppearance();
         }
 
         function changeAppearance() {
-            const selectedTheme = document.getElementById('theme-select').value;
-            const selectedLayout = document.getElementById('layout-select').value;
-            const selectedSize = document.getElementById('size-select').value;
             const cardElement = document.getElementById('card');
+            cardElement.className = 'card ' + state.theme + ' ' + state.layout + ' ' + state.size;
+            const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reduce) {
+                if (window.__cardAnim) { window.__cardAnim.cancel(); window.__cardAnim = null; }
+            } else if (cardElement.animate) {
+                if (window.__cardAnim) window.__cardAnim.cancel();
+                window.__cardAnim = cardElement.animate(
+                    [{ opacity: 0.72, transform: 'scale(0.985)' }, { opacity: 1, transform: 'scale(1)' }],
+                    { duration: 180, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }
+                );
+            }
+        }
 
-            cardElement.className = `card ${selectedTheme} ${selectedLayout} ${selectedSize}`;
+        function currentSizeLabel() {
+            const chip = document.querySelector('#seg-size .chip.is-active');
+            if (!chip) return state.size;
+            const name = chip.querySelector('.chip-name').textContent.trim();
+            const px = chip.querySelector('.chip-px').textContent.trim();
+            return (name + '_' + px).replace(/\s/g, '_');
         }
 
         // 渲染或重绘卡片中心文字（支持语言切换后即时刷新）
@@ -555,8 +1017,8 @@
 
             if (!currentTrackInfo) {
                 // 如果还未生成真实卡片，显示默认文字
-                document.getElementById('c-title').innerText = t.cardDefaultTitle;
-                document.getElementById('c-desc').innerText = t.cardDefaultDesc;
+                document.getElementById('c-title').textContent = t.cardDefaultTitle;
+                document.getElementById('c-desc').textContent = t.cardDefaultDesc;
                 return;
             }
 
@@ -564,13 +1026,13 @@
             const { title, artist, year, duration } = currentTrackInfo;
             
             // 中文加书名号，英文直接显示
-            document.getElementById('c-title').innerText = currentLang === 'zh' ? `《${title}》` : title;
+            document.getElementById('c-title').textContent = currentLang === 'zh' ? `《${title}》` : title;
 
             // 描述：艺术家 · 年份 · 时长
             let descParts =[artist];
             if (year) descParts.push(year);
             if (duration) descParts.push(duration);
-            document.getElementById('c-desc').innerText = descParts.join(' · ');
+            document.getElementById('c-desc').textContent = descParts.join(' · ');
         }
 
         let qrcode = new QRCode(document.getElementById("qrcode"), {
@@ -591,62 +1053,70 @@
             return `${minutes}:${seconds.toString().padStart(2, '0')}`;
         }
 
-        async function generateCard() {
-            const t = i18n[currentLang];
-            const urlInput = document.getElementById('music-url').value.trim();
-            
-            if (!urlInput) {
-                alert(t.alertEmptyLink);
-                return;
-            }
-
-            document.getElementById('loading').style.display = 'block';
-            document.getElementById('btn-export').disabled = true;
-
+        function parseAppleMusicUrl(urlInput) {
             try {
                 const urlObj = new URL(urlInput);
                 const pathParts = urlObj.pathname.split('/');
                 const country = pathParts[1] && pathParts[1].length === 2 ? pathParts[1] : 'cn';
-
                 let fetchId = urlObj.searchParams.get('i');
                 if (!fetchId) {
-                    const albumIdMatch = urlInput.match(/\/album\/[^\/]+\/(\d+)/);
-                    if (albumIdMatch) fetchId = albumIdMatch[1];
+                    const m = urlInput.match(/\/album\/[^\/]+\/(\d+)/);
+                    if (m) fetchId = m[1];
                 }
+                if (!fetchId) return null;
+                return { id: fetchId, country: country };
+            } catch (e) { return null; }
+        }
 
-                if (!fetchId) throw new Error(t.alertInvalidId);
+        function fetchViaJs(meta) {
+            return fetch(`https://itunes.apple.com/lookup?id=${meta.id}&country=${meta.country}`)
+                .then(r => r.json())
+                .then(data => {
+                    if (!data.results || !data.results.length) throw new Error(i18n[currentLang].alertNotFound);
+                    const track = data.results[0];
+                    return {
+                        title: track.trackName || track.collectionName,
+                        artist: track.artistName,
+                        year: track.releaseDate ? track.releaseDate.substring(0, 4) : '',
+                        duration: track.wrapperType === 'track' ? formatDuration(track.trackTimeMillis) : '',
+                        cover: track.artworkUrl100.replace('100x100bb', '600x600bb')
+                    };
+                });
+        }
 
-                const apiUrl = `https://itunes.apple.com/lookup?id=${fetchId}&country=${country}`;
-                const response = await fetch(apiUrl);
-                const data = await response.json();
+        function setActionEnabled(on) {
+            const a = document.getElementById('btn-export');
+            if (a) a.disabled = !on;
+        }
 
-                if (!data.results || data.results.length === 0) {
-                    throw new Error(t.alertNotFound);
-                }
+        function applyTrack(track, urlInput) {
+            currentTrackInfo = {
+                title: track.title,
+                artist: track.artist,
+                year: track.year,
+                duration: track.duration
+            };
+            document.getElementById('c-cover').src = track.cover;
+            renderCardText();
+            qrcode.clear();
+            qrcode.makeCode(urlInput);
+            setActionEnabled(true);
+        }
 
-                const track = data.results[0];
-                const isSong = track.wrapperType === 'track';
-                
-                // 缓存歌曲信息，以便切换语言时重绘使用
-                currentTrackInfo = {
-                    title: track.trackName || track.collectionName,
-                    artist: track.artistName,
-                    year: track.releaseDate ? track.releaseDate.substring(0, 4) : '',
-                    duration: isSong ? formatDuration(track.trackTimeMillis) : ''
-                };
-                
-                // 设置高清封面
-                const highResCover = track.artworkUrl100.replace('100x100bb', '600x600bb');
-                document.getElementById('c-cover').src = highResCover;
-                
-                // 调用渲染文本函数
-                renderCardText();
+        async function generateCard() {
+            const t = i18n[currentLang];
+            const urlInput = document.getElementById('music-url').value.trim();
 
-                qrcode.clear();
-                qrcode.makeCode(urlInput);
+            if (!urlInput) { alert(t.alertEmptyLink); return; }
 
-                document.getElementById('btn-export').disabled = false;
+            document.getElementById('loading').style.display = 'block';
+            setActionEnabled(false);
 
+            try {
+                const meta = parseAppleMusicUrl(urlInput);
+                if (!meta) throw new Error(t.alertInvalidId);
+                const track = await fetchViaJs(meta);
+                applyTrack(track, urlInput);
             } catch (error) {
                 console.error(error);
                 alert(t.alertFetchFail + error.message);
@@ -657,46 +1127,89 @@
 
         async function exportImage() {
             const t = i18n[currentLang];
-            const cardArea = document.getElementById('card');
-            const exportBtn = document.getElementById('btn-export');
-            
-            exportBtn.innerText = t.btnExporting;
-            exportBtn.disabled = true;
+            const card = document.getElementById('card');
+            const btn = document.getElementById('btn-export');
+
+            btn.textContent = t.btnExporting;
+            setActionEnabled(false);
+
+            // 导出时用不透明底板包裹卡片：圆角处不再透明，避免微信/QQ 压成白底
+            const isDark = state.theme === 'theme-dark';
+            const plateColor = isDark ? '#0a0a0a' : '#f2f2f7';
+
+            const parent = card.parentNode;
+            const next = card.nextSibling;
+            // 零边距：只把卡片移出滚动容器，画布底色直接垫在圆角后面
+            const wrap = document.createElement('div');
+            wrap.style.cssText = 'position:fixed;left:0;top:0;z-index:-1;margin:0;padding:0;background:transparent;';
+            wrap.appendChild(card);
+            document.body.appendChild(wrap);
 
             try {
-                await new Promise(resolve => setTimeout(resolve, 100));
+                await new Promise(r => setTimeout(r, 80));
 
-                const canvas = await html2canvas(cardArea, {
+                const canvas = await html2canvas(card, {
                     useCORS: true,
                     scale: 3,
-                    backgroundColor: null,
-                    logging: false
+                    backgroundColor: plateColor,
+                    logging: false,
+                    scrollX: 0,
+                    scrollY: 0,
+                    width: card.offsetWidth,
+                    height: card.offsetHeight,
+                    windowWidth: document.documentElement.scrollWidth,
+                    windowHeight: document.documentElement.scrollHeight
                 });
 
-                const imgData = canvas.toDataURL("image/png");
-
-                const themeName = document.getElementById('theme-select').value === 'theme-dark' ? 'Dark' : 'Light';
-                const sizeSelect = document.getElementById('size-select');
-                const sizeLabel = sizeSelect.options[sizeSelect.selectedIndex].text.replace(/\s/g, '_');
-
+                const imgData = canvas.toDataURL('image/png');
+                const themeName = isDark ? 'Dark' : 'Light';
+                const sizeLabel = currentSizeLabel();
+                const stamp = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
+                const fileName = `AppleMusic_${themeName}_${sizeLabel}_${stamp}.png`;
                 const link = document.createElement('a');
-                link.download = `AppleMusic_${themeName}_${sizeLabel}.png`;
+                link.download = fileName;
                 link.href = imgData;
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
-
             } catch (error) {
                 console.error(error);
                 alert(t.alertExportFail);
             } finally {
-                exportBtn.innerText = t.btnExport;
-                exportBtn.disabled = false;
+                if (next && next.parentNode === parent) parent.insertBefore(card, next);
+                else parent.appendChild(card);
+                if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+                btn.textContent = t.btnExport;
+                setActionEnabled(true);
             }
         }
 
-        // 初始化
-        changeLanguage(); 
+        // 初始化：默认 横版 + 暗黑 + 简体中文 + 紧凑 500px
+        state.layout = 'layout-horizontal';
+        state.theme = 'theme-dark';
+        state.size = 'size-h-compact';
+        state.lang = 'zh';
+        currentLang = 'zh';
+
+        bindSeg('seg-layout', 'layout', function () { updateSizeOptions(); });
+        bindSeg('seg-theme', 'theme', function () { changeAppearance(); });
+        bindSeg('seg-lang', 'lang', function (v) { currentLang = v; changeLanguage(); });
+
+        document.getElementById('seg-size').addEventListener('click', function (e) {
+            const btn = e.target.closest('.chip');
+            if (!btn) return;
+            state.size = btn.dataset.value;
+            const chips = document.querySelectorAll('#seg-size .chip');
+            for (let i = 0; i < chips.length; i++) {
+                const on = chips[i].dataset.value === state.size;
+                chips[i].classList.toggle('is-active', on);
+                chips[i].setAttribute('aria-checked', on ? 'true' : 'false');
+            }
+            changeAppearance();
+        });
+
+        changeLanguage();
+        requestAnimationFrame(function () { requestAnimationFrame(repaintSegs); });
     </script>
 </body>
 </html>
