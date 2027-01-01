@@ -1445,6 +1445,45 @@ body.sheet-open { overflow: hidden; }
 .snackbar { z-index: 50; }
 body.sheet-open .snackbar { bottom: calc(96px + env(safe-area-inset-bottom)); }
 
+/* ===================== v4A 动态背景（数值按 applemusic.somraj.net） ===================== */
+.card-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.cover-area, .content-area { position: relative; z-index: 1; }
+
+.card.has-dyn-bg .cover-area,
+.card.has-dyn-bg .footer-area { background-color: transparent; }
+
+/* 1) vibrancy 近似：次级文字用站点的 text-secondary 色（白/黑 0.72 alpha）
+   2) material：文字栏盖一层站点 --surface-glass（rgba(28,28,30,.82)）+ tag 的 blur(12px)
+   4) prefers-contrast: more → 回到静态主题底 */
+@media (prefers-contrast: no-preference) {
+  .card.has-dyn-bg { --text-sub: rgba(255, 255, 255, 0.72); }
+  .card.has-dyn-bg.theme-light { --text-sub: rgba(0, 0, 0, 0.72); }
+
+  .card.has-dyn-bg .content-area {
+    background: rgba(28, 28, 30, 0.82);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  .card.has-dyn-bg.theme-light .content-area {
+    background: rgba(255, 255, 255, 0.82);
+  }
+}
+
+@media (prefers-contrast: more) {
+  .card.has-dyn-bg .card-bg { display: none; }
+  .card.has-dyn-bg .cover-area { background-color: var(--cover-bg); }
+  .card.has-dyn-bg .footer-area { background-color: var(--footer-bg); }
+}
+
     </style>
 </head>
 <body>
@@ -1571,6 +1610,7 @@ body.sheet-open .snackbar { bottom: calc(96px + env(safe-area-inset-bottom)); }
     <!-- 预览区域 -->
     <div class="preview-container">
         <div class="card theme-dark layout-horizontal size-h-compact" id="card">
+            <div class="card-bg" id="card-bg" aria-hidden="true"></div>
             <div class="cover-area">
                 <img id="c-cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAMLCwgAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==" crossorigin="anonymous" alt="封面">
             </div>
@@ -1817,6 +1857,7 @@ body.sheet-open .snackbar { bottom: calc(96px + env(safe-area-inset-bottom)); }
             cardElement.className = 'card ' + state.theme + ' ' + state.layout + ' ' + state.size;
             fitPreview();
             renderCardLyrics();
+            updateDynamicBackground();
 
             if (firstPaint) { firstPaint = false; return; }
             if (animate === false) return;
@@ -1828,6 +1869,224 @@ body.sheet-open .snackbar { bottom: calc(96px + env(safe-area-inset-bottom)); }
                 [{ opacity: 0.72, transform: 'scale(0.985)' }, { opacity: 1, transform: 'scale(1)' }],
                 { duration: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)' }
             );
+        }
+
+        /* ===================== 动态背景（数值按 applemusic.somraj.net） ===================== */
+        const DYN_SAMPLE_SIZE = 64;
+        const DYN_MAX_ROUNDS = 20;
+        const DYN_TOLERANCE = 1;
+        const DYN_SEED = 1;
+        const DYN_K = 5;
+        const DYN_OVERLAY_ALPHA = 0.18;
+        const DYN_BLOB_OPACITY = 0.9;
+        const DYN_BLOB_BLUR = 90;
+
+        let dynPalette = null;
+        let dynKey = '';
+        let dynUrl = '';
+
+        function dynRandom(seed) {
+            let state = seed >>> 0;
+            return function () {
+                state = (state + 0x6d2b79f5) >>> 0;
+                let t = state;
+                t = Math.imul(t ^ (t >>> 15), t | 1);
+                t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+                return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+            };
+        }
+
+        function dynDist2(a, b) {
+            return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+        }
+
+        function dynNearest(pixel, centroids) {
+            let best = 0;
+            for (let j = 1; j < centroids.length; j++) {
+                if (dynDist2(pixel, centroids[j]) < dynDist2(pixel, centroids[best])) best = j;
+            }
+            return best;
+        }
+
+        function dynPickSeeds(pixels, k, random) {
+            const seeds = [pixels[Math.floor(random() * pixels.length)].slice()];
+            while (seeds.length < k) {
+                const weights = pixels.map(function (p) {
+                    return Math.min.apply(null, seeds.map(function (s) { return dynDist2(p, s); }));
+                });
+                let target = random() * weights.reduce(function (sum, w) { return sum + w; }, 0);
+                let index = 0;
+                while (index < pixels.length - 1 && target >= weights[index]) {
+                    target -= weights[index];
+                    index++;
+                }
+                seeds.push(pixels[index].slice());
+            }
+            return seeds;
+        }
+
+        function dynKmeans(pixels, k) {
+            const random = dynRandom(DYN_SEED);
+            const seeds = dynPickSeeds(pixels, k, random);
+            let centroids = seeds.map(function (s) { return s.slice(); });
+            let labels = new Array(pixels.length);
+            for (let round = 0; round < DYN_MAX_ROUNDS; round++) {
+                labels = pixels.map(function (p) { return dynNearest(p, centroids); });
+                const sums = centroids.map(function () { return [0, 0, 0, 0]; });
+                for (let i = 0; i < pixels.length; i++) {
+                    const p = pixels[i];
+                    const sum = sums[labels[i]];
+                    sum[0] += p[0]; sum[1] += p[1]; sum[2] += p[2]; sum[3] += 1;
+                }
+                let largestMove = 0;
+                centroids = centroids.map(function (old, j) {
+                    const r = sums[j][0], g = sums[j][1], b = sums[j][2], count = sums[j][3];
+                    if (count === 0) return old;
+                    const next = [r / count, g / count, b / count];
+                    largestMove = Math.max(largestMove, dynDist2(next, old));
+                    return next;
+                });
+                if (largestMove < DYN_TOLERANCE) break;
+            }
+            const counts = centroids.map(function (_, j) {
+                return labels.filter(function (label) { return label === j; }).length;
+            });
+            const order = centroids.map(function (_, j) { return j; })
+                .filter(function (j) { return counts[j] > 0; })
+                .sort(function (a, b) { return counts[b] - counts[a]; });
+            return order.map(function (j) {
+                return { color: centroids[j].map(Math.round), count: counts[j] };
+            });
+        }
+
+        function dynReadPixels(image) {
+            const canvas = document.createElement('canvas');
+            canvas.width = DYN_SAMPLE_SIZE;
+            canvas.height = DYN_SAMPLE_SIZE;
+            const context = canvas.getContext('2d', { willReadFrequently: true });
+            context.drawImage(image, 0, 0, DYN_SAMPLE_SIZE, DYN_SAMPLE_SIZE);
+            const imageData = context.getImageData(0, 0, DYN_SAMPLE_SIZE, DYN_SAMPLE_SIZE);
+            const pixels = [];
+            for (let i = 0; i < imageData.data.length; i += 4) {
+                if (imageData.data[i + 3] <= 128) continue;
+                pixels.push([imageData.data[i], imageData.data[i + 1], imageData.data[i + 2]]);
+            }
+            return pixels;
+        }
+
+        function dynLuminance(color) {
+            const c = color.map(function (v) {
+                v = v / 255;
+                return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+            });
+            return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+        }
+
+        function dynContrast(a, b) {
+            const la = dynLuminance(a), lb = dynLuminance(b);
+            return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+        }
+
+        function dynComposite(top, alpha, bottom) {
+            return top.map(function (v, i) { return alpha * v + (1 - alpha) * bottom[i]; });
+        }
+
+        function dynRgb(c) {
+            return 'rgb(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ')';
+        }
+
+        function dynExtract(coverImg) {
+            try {
+                const pixels = dynReadPixels(coverImg);
+                if (!pixels.length) return null;
+                return dynKmeans(pixels, DYN_K);
+            } catch (e) {
+                console.warn('dyn bg palette failed', e);
+                return null;
+            }
+        }
+
+        function dynBuild(w, h, theme) {
+            const scale = 3;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(w * scale);
+            canvas.height = Math.round(h * scale);
+            const ctx = canvas.getContext('2d');
+            const palette = dynPalette;
+            const base = palette[0].color;
+
+            // 底层渐变（第三方数值：blakecrosley 的 Now Playing 模拟 CSS）
+            // linear-gradient(180deg, primary 0%, color-mix(primary, secondary 40%) 50%, secondary 100%)
+            const secondary = palette[Math.min(1, palette.length - 1)].color;
+            const mixed = dynComposite(base, 0.6, secondary); // = 60% primary + 40% secondary
+            const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            grad.addColorStop(0, dynRgb(base));
+            grad.addColorStop(0.5, dynRgb(mixed));
+            grad.addColorStop(1, dynRgb(secondary));
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 四个 spot：70vmax、位置照 player.css（不做 drift 动画）
+            const v = Math.max(w, h) / 100;
+            const radius = 35 * v * scale;
+            const centers = [
+                [15 * v, 10 * v],
+                [w - 10 * v, 15 * v],
+                [20 * v, h - 5 * v],
+                [w - 15 * v, h - 10 * v]
+            ];
+
+            const offset = canvas.width * 4;
+            ctx.globalAlpha = DYN_BLOB_OPACITY;
+            ctx.shadowBlur = DYN_BLOB_BLUR * scale * 2;
+            ctx.shadowOffsetX = offset;
+            for (let i = 0; i < 4; i++) {
+                const c = palette[i % palette.length].color;
+                ctx.shadowColor = dynRgb(c);
+                ctx.beginPath();
+                ctx.arc(centers[i][0] * scale - offset, centers[i][1] * scale, radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.shadowColor = 'transparent';
+            ctx.globalAlpha = 1;
+
+            // 18% overlay；对比度达不到 4.5:1 时按 guide 的 Limits 提高 overlay
+            const dark = theme === 'theme-dark';
+            const text = dark ? [255, 255, 255] : [0, 0, 0];
+            const overlay = dark ? [0, 0, 0] : [255, 255, 255];
+            let alpha = DYN_OVERLAY_ALPHA;
+            while (alpha < 0.9 && dynContrast(text, dynComposite(overlay, alpha, base)) < 4.5) {
+                alpha = Math.round((alpha + 0.02) * 100) / 100;
+            }
+            ctx.fillStyle = 'rgba(' + overlay.join(',') + ',' + alpha + ')';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            return canvas.toDataURL('image/png');
+        }
+
+        function updateDynamicBackground() {
+            const card = $('card');
+            const layer = $('card-bg');
+            if (!card || !layer) return;
+            if (!dynPalette || !dynPalette.length) {
+                card.classList.remove('has-dyn-bg');
+                layer.style.backgroundImage = '';
+                return;
+            }
+            card.classList.add('has-dyn-bg');
+            const w = card.offsetWidth, h = card.offsetHeight;
+            if (!w || !h) return;
+            const key = w + 'x' + h + '|' + state.theme + '|' + dynPalette.map(function (p) { return p.color.join(','); }).join(';');
+            if (key === dynKey && dynUrl) return;
+            dynKey = key;
+            dynUrl = dynBuild(w, h, state.theme);
+            layer.style.backgroundImage = 'url("' + dynUrl + '")';
+        }
+
+        function dynOnCoverLoaded() {
+            dynPalette = dynExtract($('c-cover'));
+            dynKey = '';
+            dynUrl = '';
+            updateDynamicBackground();
         }
 
         // 预览自适应：横版大卡片在窄屏缩放到容器宽度；导出时恢复原尺寸
@@ -1986,7 +2245,11 @@ body.sheet-open .snackbar { bottom: calc(96px + env(safe-area-inset-bottom)); }
                 album: track.album || '',
                 durationSec: track.durationSec || 0
             };
-            $('c-cover').src = track.cover;
+            const coverImg = $('c-cover');
+            coverImg.onload = dynOnCoverLoaded;
+            coverImg.onerror = function () { dynPalette = null; dynKey = ''; dynUrl = ''; updateDynamicBackground(); };
+            coverImg.src = track.cover;
+            if (coverImg.complete && coverImg.naturalWidth > 0) dynOnCoverLoaded();
             renderCardText();
             if (qrcode) {
                 qrcode.clear();
