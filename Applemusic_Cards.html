@@ -1,12 +1,14 @@
 <!DOCTYPE html>
-<!-- Apple Music 分享卡片 · 网页版 v3（紧凑 M3 控制面板 + 本地偏好保存；无原生桥接） -->
+<!-- Apple Music 分享卡片 · 网页版 v4（v3 + LRCLIB 歌词选句） -->
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Apple Music 分享卡片生成器</title>
-    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="libs/qrcode.min.js"></script>
+    <script>window.QRCode || document.write('<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"><\/script>');</script>
+    <script src="libs/html2canvas-pro.min.js"></script>
+    <script>window.html2canvas || document.write('<script src="https://cdn.jsdelivr.net/npm/html2canvas-pro@2.8.1/dist/html2canvas-pro.min.js"><\/script>');</script>
     
     <style>
         body {
@@ -239,14 +241,14 @@
             --card-width: 340px;
             --cover-size: 260px;
             --cover-padding: 30px;
-            --title-size: 20px;
+            --title-size: 22px;
         }
 
         /* --- 竖版尺寸预设 --- */
         .card.size-v-classic { --card-width: 340px; --cover-size: 260px; --cover-padding: 30px; }
         .card.size-v-slim { --card-width: 300px; --cover-size: 230px; --cover-padding: 28px; }
         .card.size-v-square { --card-width: 360px; --cover-size: 280px; --cover-padding: 32px; }
-        .card.size-v-large { --card-width: 400px; --cover-size: 320px; --cover-padding: 32px; --title-size: 22px; }
+        .card.size-v-large { --card-width: 400px; --cover-size: 320px; --cover-padding: 32px; --title-size: 24px; }
 
         /* --- 横版尺寸预设 --- */
         .card.size-h-classic { --card-width: 580px; --cover-size: 180px; --cover-padding: 24px; }
@@ -355,7 +357,7 @@
         }
 
         .info-area {
-            padding: 20px 24px;
+            padding: 20px 24px 8px;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -364,8 +366,8 @@
         .card-title {
             font-size: var(--title-size);
             font-weight: 700;
-            margin: 0 0 8px 0;
-            line-height: 1.4;
+            margin: 0 0 3px 0;
+            line-height: 1.25;
             word-wrap: break-word;
             overflow-wrap: break-word;
             transition: none;
@@ -375,29 +377,29 @@
             font-size: 15px;
             color: var(--text-sub);
             margin: 0;
-            line-height: 1.5;
+            line-height: 1.35;
             font-weight: 500;
         }
 
         .footer-area {
             border-top: 1px solid var(--footer-border);
-            padding: 16px 24px;
+            padding: 6px 20px;
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: 12px;
             background-color: var(--footer-bg);
             transition: background-color 200ms ease, border-color 200ms ease;
         }
 
         .qr-wrapper {
-            width: 64px;
-            height: 64px;
-            min-width: 64px; 
-            min-height: 64px;
+            width: 48px;
+            height: 48px;
+            min-width: 48px;
+            min-height: 48px;
             flex-shrink: 0;
             background-color: #ffffff;
-            padding: 4px;
-            border-radius: 6px;
+            padding: 3px;
+            border-radius: 5px;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -416,9 +418,10 @@
 
         .footer-text {
             flex: 1;
-            font-size: 12px;
+            font-size: 11px;
             color: var(--text-sub);
-            line-height: 1.4;
+            line-height: 1.35;
+            letter-spacing: 0.01em;
             white-space: normal; 
             word-wrap: break-word;
             overflow-wrap: break-word;
@@ -427,8 +430,8 @@
         .footer-text strong {
             display: block;
             color: var(--text-main);
-            font-size: 15px;
-            margin-bottom: 3px;
+            font-size: 13px;
+            margin-bottom: 2px;
         }
         
         #loading {
@@ -1161,6 +1164,287 @@ button:disabled::after { display: none; }
   padding-right: 12px;
 }
 
+/* ===================== v4：歌词（LRCLIB） ===================== */
+.lyrics-row { margin-top: 8px; }
+
+.btn-lyrics {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-lyrics-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  fill: currentColor;
+}
+
+.lyrics-badge {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--shape-full);
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 500;
+  text-align: center;
+}
+
+/* v4A：歌词（悬挂引号；描述↔歌词分组；西文用“ ”） */
+.card-lyrics {
+  margin: 8px 0 0 0;
+  padding-left: var(--quote-w, 1em);
+  text-indent: calc(var(--quote-w, 1em) * -1);
+  margin-left: calc(var(--quote-w, 1em) * -1);
+  font-size: var(--lyrics-size, 20px);
+  line-height: 1.4;
+  font-weight: 400;
+  font-style: normal;
+  white-space: pre-line;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  color: var(--text-main);
+  opacity: 0.82;
+}
+
+.card-lyrics .card-lyrics-quote {
+  font-weight: 400;
+  color: var(--text-sub);
+  opacity: 0.55;
+}
+
+/* 中文行高按 M3：CJK 比拉丁文高约 7% */
+.card-lyrics.is-cjk { line-height: 1.5; }
+
+.card-lyrics[hidden] { display: none; }
+
+/* 8 个尺寸的歌词字号（按内容宽度分档） */
+.card.size-v-slim { --lyrics-size: 17px; }
+.card.size-h-compact { --lyrics-size: 17px; }
+.card.size-v-classic { --lyrics-size: 17px; }
+.card.size-v-square { --lyrics-size: 18px; }
+.card.size-h-classic { --lyrics-size: 18px; }
+.card.size-h-social { --lyrics-size: 18px; }
+.card.size-v-large { --lyrics-size: 19px; }
+.card.size-h-wide { --lyrics-size: 19px; }
+
+/* 选句面板（M3 bottom sheet） */
+.sheet-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(0, 0, 0, 0.42);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 200ms var(--ease-standard), visibility 0s linear 200ms;
+}
+
+.sheet-scrim.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 200ms var(--ease-standard);
+}
+
+.lyrics-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  max-width: 520px;
+  margin: 0 auto;
+  max-height: min(78vh, 640px);
+  display: flex;
+  flex-direction: column;
+  padding: 8px 16px calc(12px + env(safe-area-inset-bottom));
+  background: var(--md-surface-container-low);
+  color: var(--md-on-surface);
+  border-radius: var(--shape-lg) var(--shape-lg) 0 0;
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.24);
+  transform: translateY(104%);
+  visibility: hidden;
+  transition: transform 250ms cubic-bezier(0.05, 0.7, 0.1, 1), visibility 0s linear 250ms;
+}
+
+.lyrics-sheet.is-open {
+  transform: translateY(0);
+  visibility: visible;
+  transition: transform 250ms cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+
+.sheet-handle {
+  width: 32px;
+  height: 4px;
+  margin: 4px auto 8px;
+  flex: 0 0 auto;
+  border-radius: 2px;
+  background: var(--md-outline-variant);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.sheet-title {
+  margin: 0;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 500;
+}
+
+.sheet-close {
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--shape-full);
+  background: transparent;
+  color: var(--md-on-surface-variant);
+}
+
+.sheet-close svg { width: 24px; height: 24px; fill: currentColor; }
+
+.sheet-search {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+  flex: 0 0 auto;
+}
+
+.sheet-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--shape-full);
+  background: var(--md-surface-container-highest);
+  color: var(--md-on-surface);
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.sheet-search input:focus { box-shadow: 0 0 0 2px var(--md-primary) inset; }
+
+.sheet-search-btn {
+  flex: 0 0 auto;
+  height: 48px;
+  min-height: 48px;
+  padding: 0 16px;
+}
+
+.sheet-status {
+  flex: 0 0 auto;
+  padding: 10px 4px 6px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--md-on-surface-variant);
+}
+
+.lyrics-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 2px 0 6px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.lyrics-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px;
+  border: 0;
+  border-radius: var(--shape-sm);
+  background: transparent;
+  color: var(--md-on-surface);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 400;
+  text-align: left;
+}
+
+.lyrics-line.is-selected {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+.lyrics-line-check {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  opacity: 0;
+  fill: currentColor;
+}
+
+.lyrics-line.is-selected .lyrics-line-check { opacity: 1; }
+
+.lyrics-candidate-meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--md-on-surface-variant);
+}
+
+.lyrics-candidate.is-selected .lyrics-candidate-meta { color: inherit; }
+
+.sheet-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--md-outline-variant);
+}
+
+.lyrics-count {
+  flex: 1 1 auto;
+  font-size: 13px;
+  color: var(--md-on-surface-variant);
+}
+
+.sheet-text-btn {
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--md-primary);
+  font-weight: 500;
+}
+
+.sheet-filled-btn {
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0;
+  background: var(--cta-bg);
+  color: var(--cta-fg);
+  font-weight: 500;
+}
+
+body.sheet-open { overflow: hidden; }
+
+/* 提示条盖在选句面板之上，且不遮住面板底部按钮 */
+.snackbar { z-index: 50; }
+body.sheet-open .snackbar { bottom: calc(96px + env(safe-area-inset-bottom)); }
+
     </style>
 </head>
 <body>
@@ -1249,9 +1533,40 @@ button:disabled::after { display: none; }
             <button class="btn-primary btn-export" id="btn-export" onclick="exportImage()" disabled data-i18n="btnExport">导出图片</button>
             <button class="btn-outlined btn-save-prefs" id="btn-save-prefs" onclick="savePreferences()" data-i18n="btnSavePrefs">保存偏好</button>
         </div>
+
+        <div class="lyrics-row">
+            <button class="btn-outlined btn-lyrics" id="btn-lyrics" onclick="openLyricsSheet()" disabled>
+                <svg class="btn-lyrics-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z"/></svg>
+                <span data-i18n="btnLyrics">歌词</span>
+                <span class="lyrics-badge" id="lyrics-badge" hidden></span>
+            </button>
+        </div>
     </div>
 
     <div class="snackbar" id="snackbar" role="status" aria-live="polite"></div>
+
+    <!-- 歌词选句面板 -->
+    <div class="sheet-scrim" id="lyrics-scrim" onclick="closeLyricsSheet()"></div>
+    <section class="lyrics-sheet" id="lyrics-sheet" role="dialog" aria-modal="true" aria-labelledby="lyrics-sheet-title" aria-hidden="true">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="sheet-head">
+            <h2 class="sheet-title" id="lyrics-sheet-title" data-i18n="lyricsSheetTitle">选择歌词</h2>
+            <button class="sheet-close" id="btn-lyrics-close" onclick="closeLyricsSheet()" aria-label="关闭" data-i18n-aria-label="lyricsClose">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+            </button>
+        </div>
+        <div class="sheet-search">
+            <input type="text" id="lyrics-search-input" autocomplete="off" spellcheck="false" placeholder="搜歌名 / 歌手" aria-label="搜索歌词" data-i18n-placeholder="lyricsSearchPlaceholder" data-i18n-aria-label="lyricsSearchAria">
+            <button class="btn-tonal sheet-search-btn" id="btn-lyrics-search" onclick="searchLyricsManual()" data-i18n="lyricsSearchBtn">搜索</button>
+        </div>
+        <div class="sheet-status" id="lyrics-status" role="status" aria-live="polite"></div>
+        <div class="lyrics-list" id="lyrics-list" role="listbox" aria-multiselectable="true"></div>
+        <div class="sheet-foot">
+            <span class="lyrics-count" id="lyrics-count"></span>
+            <button class="sheet-text-btn" id="btn-lyrics-clear" onclick="clearLyricsSelection()" data-i18n="lyricsClear">清除</button>
+            <button class="sheet-filled-btn" id="btn-lyrics-done" onclick="closeLyricsSheet()" data-i18n="lyricsDone">完成</button>
+        </div>
+    </section>
 
     <!-- 预览区域 -->
     <div class="preview-container">
@@ -1263,6 +1578,7 @@ button:disabled::after { display: none; }
                 <div class="info-area">
                     <h2 class="card-title" id="c-title">歌曲名称</h2>
                     <p class="card-desc" id="c-desc">艺术家 · 年份 · 时长</p>
+                    <p class="card-lyrics" id="c-lyrics" hidden></p>
                 </div>
                 <div class="footer-area">
                     <div class="qr-wrapper">
@@ -1325,7 +1641,22 @@ button:disabled::after { display: none; }
                 sizeLarge: "大号",
                 sizeWide: "宽幅",
                 sizeCompact: "紧凑",
-                sizeSocial: "社交"
+                sizeSocial: "社交",
+                btnLyrics: "歌词",
+                lyricsSheetTitle: "选择歌词",
+                lyricsClose: "关闭",
+                lyricsSearchPlaceholder: "搜歌名 / 歌手，换个版本",
+                lyricsSearchAria: "搜索歌词",
+                lyricsSearchBtn: "搜索",
+                lyricsLoading: "正在获取歌词…",
+                lyricsReady: "已匹配：{artist}《{title}》· 点选 1–2 句",
+                lyricsCandidates: "找到 {n} 个版本，选一个",
+                lyricsEmpty: "没找到歌词。改改上面的搜索词再试。",
+                lyricsError: "歌词服务暂时不可用，稍后再试。",
+                lyricsCount: "已选 {n}/{max}",
+                lyricsClear: "清除",
+                lyricsDone: "完成",
+                lyricsMaxHint: "最多选 2 句，先取消一句"
             },
             en: {
                 pageTitle: "Apple Music Share Card Generator",
@@ -1371,7 +1702,22 @@ button:disabled::after { display: none; }
                 sizeLarge: "Large",
                 sizeWide: "Wide",
                 sizeCompact: "Compact",
-                sizeSocial: "Social"
+                sizeSocial: "Social",
+                btnLyrics: "Lyrics",
+                lyricsSheetTitle: "Pick lyrics",
+                lyricsClose: "Close",
+                lyricsSearchPlaceholder: "Search title / artist for another version",
+                lyricsSearchAria: "Search lyrics",
+                lyricsSearchBtn: "Search",
+                lyricsLoading: "Fetching lyrics…",
+                lyricsReady: "Matched: {artist} — {title} · pick 1–2 lines",
+                lyricsCandidates: "{n} versions found — choose one",
+                lyricsEmpty: "No lyrics found. Try a different search above.",
+                lyricsError: "Lyrics service unavailable. Try again later.",
+                lyricsCount: "{n}/{max} selected",
+                lyricsClear: "Clear",
+                lyricsDone: "Done",
+                lyricsMaxHint: "Up to 2 lines — deselect one first"
             }
         };
 
@@ -1426,6 +1772,13 @@ button:disabled::after { display: none; }
         let currentTrackInfo = null;
         let firstPaint = true;
 
+        /* 歌词（LRCLIB）状态 */
+        const LYRICS_MAX = 2;
+        const LYRICS_API = 'https://lrclib.net/api';
+        let lyricsState = { status: 'idle', record: null, lines: [], selection: [], candidates: null };
+        let lyricsToken = 0;
+        let lyricsLastFocus = null;
+
         function $(id) { return document.getElementById(id); }
 
         function applyI18n() {
@@ -1445,12 +1798,17 @@ button:disabled::after { display: none; }
                 const key = el.getAttribute('data-i18n-title');
                 if (t[key]) el.setAttribute('title', t[key]);
             });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (t[key]) el.setAttribute('placeholder', t[key]);
+            });
         }
 
         function changeLanguage() {
             currentLang = state.lang;
             applyI18n();
             updateSizeOptions(false);
+            updateLyricsUI();
             renderCardText();
         }
 
@@ -1458,6 +1816,7 @@ button:disabled::after { display: none; }
             const cardElement = $('card');
             cardElement.className = 'card ' + state.theme + ' ' + state.layout + ' ' + state.size;
             fitPreview();
+            renderCardLyrics();
 
             if (firstPaint) { firstPaint = false; return; }
             if (animate === false) return;
@@ -1540,6 +1899,7 @@ button:disabled::after { display: none; }
             if (!currentTrackInfo) {
                 $('c-title').textContent = t.cardDefaultTitle;
                 $('c-desc').textContent = t.cardDefaultDesc;
+                renderCardLyrics();
                 return;
             }
 
@@ -1550,6 +1910,7 @@ button:disabled::after { display: none; }
             if (info.year) descParts.push(info.year);
             if (info.duration) descParts.push(info.duration);
             $('c-desc').textContent = descParts.join(' · ');
+            renderCardLyrics();
         }
 
         // 二维码（CDN 失败时不影响卡片生成）
@@ -1604,6 +1965,8 @@ button:disabled::after { display: none; }
                         artist: track.artistName,
                         year: track.releaseDate ? track.releaseDate.substring(0, 4) : '',
                         duration: track.wrapperType === 'track' ? formatDuration(track.trackTimeMillis) : '',
+                        album: track.collectionName || '',
+                        durationSec: track.wrapperType === 'track' && track.trackTimeMillis ? Math.round(track.trackTimeMillis / 1000) : 0,
                         cover: track.artworkUrl100.replace('100x100bb', '600x600bb')
                     };
                 });
@@ -1619,7 +1982,9 @@ button:disabled::after { display: none; }
                 title: track.title,
                 artist: track.artist,
                 year: track.year,
-                duration: track.duration
+                duration: track.duration,
+                album: track.album || '',
+                durationSec: track.durationSec || 0
             };
             $('c-cover').src = track.cover;
             renderCardText();
@@ -1628,6 +1993,303 @@ button:disabled::after { display: none; }
                 qrcode.makeCode(urlInput);
             }
             setActionEnabled(true);
+            loadLyricsForTrack(currentTrackInfo);
+        }
+
+        /* ===================== 歌词（LRCLIB） ===================== */
+
+        function normalizeLyricsKey(s) {
+            return String(s || '').toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g, '');
+        }
+
+        // 去掉 LRC 时间戳/标签，返回可选的歌词行（过滤空行 + 连续重复行）
+        function parseLyricsText(text) {
+            const out = [];
+            const rows = String(text || '').split(/\r?\n/);
+            for (let i = 0; i < rows.length; i++) {
+                let line = rows[i].replace(/^\s*(?:\[\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?\]\s*)+/, '');
+                line = line.replace(/\[[^\]]*\]/g, '').trim();
+                if (!line) continue;
+                if (out.length && out[out.length - 1] === line) continue;
+                out.push(line);
+            }
+            return out;
+        }
+
+        function lyricsLinesFromRecord(rec) {
+            if (!rec) return [];
+            return parseLyricsText(rec.syncedLyrics || rec.plainLyrics || '');
+        }
+
+        function pickLyricsRecord(list, track) {
+            if (!Array.isArray(list) || !list.length) return null;
+            const titleKey = normalizeLyricsKey(track.title);
+            const artistKey = normalizeLyricsKey(track.artist);
+            const duration = track.durationSec || 0;
+            let best = null;
+            let bestScore = Infinity;
+            for (let i = 0; i < list.length; i++) {
+                const r = list[i];
+                if (!r || r.instrumental) continue;
+                if (!r.syncedLyrics && !r.plainLyrics) continue;
+                const rTitle = normalizeLyricsKey(r.trackName);
+                const rArtist = normalizeLyricsKey(r.artistName);
+                let score = 0;
+                if (rTitle === titleKey) score -= 100;
+                else if (titleKey && (rTitle.indexOf(titleKey) !== -1 || titleKey.indexOf(rTitle) !== -1)) score -= 40;
+                if (rArtist === artistKey) score -= 60;
+                else if (artistKey && rArtist && (rArtist.indexOf(artistKey) !== -1 || artistKey.indexOf(rArtist) !== -1)) score -= 20;
+                if (duration && r.duration) score += Math.min(60, Math.abs(r.duration - duration));
+                if (score < bestScore) { bestScore = score; best = r; }
+            }
+            return best;
+        }
+
+        function applyLyricsRecord(rec) {
+            const lines = lyricsLinesFromRecord(rec);
+            lyricsState.record = rec;
+            lyricsState.lines = lines;
+            lyricsState.selection = [];
+            lyricsState.candidates = null;
+            lyricsState.status = lines.length ? 'ready' : 'empty';
+            updateLyricsUI();
+            renderCardText();
+        }
+
+        async function loadLyricsForTrack(track) {
+            const token = ++lyricsToken;
+            lyricsState = { status: 'loading', record: null, lines: [], selection: [], candidates: null };
+            const searchInput = $('lyrics-search-input');
+            if (searchInput) searchInput.value = track.title + ' ' + track.artist;
+            updateLyricsUI();
+            renderCardText();
+
+            const params = new URLSearchParams();
+            params.set('track_name', track.title);
+            params.set('artist_name', track.artist);
+            if (track.album) params.set('album_name', track.album);
+            if (track.durationSec) params.set('duration', String(track.durationSec));
+
+            let rec = null;
+            try {
+                const res = await fetch(LYRICS_API + '/get?' + params.toString());
+                if (res.ok) rec = await res.json();
+            } catch (e) { /* 走搜索兜底 */ }
+            if (token !== lyricsToken) return;
+
+            if (!rec || (!rec.syncedLyrics && !rec.plainLyrics)) {
+                const searchParams = new URLSearchParams();
+                searchParams.set('track_name', track.title);
+                searchParams.set('artist_name', track.artist);
+                try {
+                    const res2 = await fetch(LYRICS_API + '/search?' + searchParams.toString());
+                    if (res2.ok) {
+                        const list = await res2.json();
+                        rec = pickLyricsRecord(list, track);
+                    }
+                } catch (e) { /* 下面统一按空处理 */ }
+                if (token !== lyricsToken) return;
+            }
+
+            if (!rec) {
+                lyricsState.status = 'empty';
+                updateLyricsUI();
+                return;
+            }
+            applyLyricsRecord(rec);
+        }
+
+        async function searchLyricsManual() {
+            const input = $('lyrics-search-input');
+            const q = input ? input.value.trim() : '';
+            if (!q) return;
+            const token = ++lyricsToken;
+            lyricsState.candidates = null;
+            lyricsState.status = 'searching';
+            updateLyricsUI();
+            try {
+                const res = await fetch(LYRICS_API + '/search?q=' + encodeURIComponent(q));
+                if (!res.ok) throw new Error('http ' + res.status);
+                const list = await res.json();
+                if (token !== lyricsToken) return;
+                const candidates = (Array.isArray(list) ? list : []).filter(function (r) {
+                    return r && !r.instrumental && (r.syncedLyrics || r.plainLyrics);
+                }).slice(0, 10);
+                lyricsState.candidates = candidates;
+                lyricsState.status = candidates.length ? 'candidates' : 'empty';
+            } catch (e) {
+                if (token !== lyricsToken) return;
+                lyricsState.status = 'error';
+            }
+            updateLyricsUI();
+        }
+
+        function toggleLyricLine(index) {
+            const pos = lyricsState.selection.indexOf(index);
+            if (pos !== -1) {
+                lyricsState.selection.splice(pos, 1);
+            } else {
+                if (lyricsState.selection.length >= LYRICS_MAX) {
+                    showSnackbar(i18n[currentLang].lyricsMaxHint);
+                    return;
+                }
+                lyricsState.selection.push(index);
+            }
+            updateLyricsUI();
+            renderCardText();
+        }
+
+        function clearLyricsSelection() {
+            lyricsState.selection = [];
+            updateLyricsUI();
+            renderCardText();
+        }
+
+        function renderCardLyrics() {
+            const el = $('c-lyrics');
+            if (!el) return;
+            if (!lyricsState.selection.length || !lyricsState.lines.length) {
+                el.hidden = true;
+                el.textContent = '';
+                return;
+            }
+            const sorted = lyricsState.selection.slice().sort(function (a, b) { return a - b; });
+            const body = sorted.map(function (i) { return lyricsState.lines[i]; }).join('\n');
+            el.textContent = '';
+            const hasCJK = /[\u3400-\u9fff\uf900-\ufaff]/.test(body);
+            el.classList.toggle('is-cjk', hasCJK);
+            const openQuote = document.createElement('span');
+            openQuote.className = 'card-lyrics-quote';
+            openQuote.textContent = hasCJK ? '「' : '“';
+            const textSpan = document.createElement('span');
+            textSpan.textContent = body;
+            const closeQuote = document.createElement('span');
+            closeQuote.className = 'card-lyrics-quote';
+            closeQuote.textContent = hasCJK ? '」' : '”';
+            el.appendChild(openQuote);
+            el.appendChild(textSpan);
+            el.appendChild(closeQuote);
+            el.hidden = false;
+            // 用实际引号宽度做悬挂（中英文引号宽度不同）
+            const zoom = parseFloat(document.getElementById('card').style.zoom) || 1;
+            const qw = openQuote.getBoundingClientRect().width / zoom;
+            const fs = parseFloat(window.getComputedStyle(el).fontSize) || 18;
+            if (qw > 0) el.style.setProperty('--quote-w', (qw / fs).toFixed(3) + 'em');
+        }
+
+        function lyricsDurationText(sec) {
+            if (!sec) return '';
+            const m = Math.floor(sec / 60);
+            const s = Math.round(sec % 60);
+            return m + ':' + String(s).padStart(2, '0');
+        }
+
+        function updateLyricsUI() {
+            const t = i18n[currentLang];
+
+            const badge = $('lyrics-badge');
+            if (badge) {
+                const n = lyricsState.selection.length;
+                badge.textContent = n ? String(n) : '';
+                badge.hidden = !n;
+            }
+
+            const btnLyrics = $('btn-lyrics');
+            if (btnLyrics) btnLyrics.disabled = !currentTrackInfo;
+
+            const statusEl = $('lyrics-status');
+            if (statusEl) {
+                let text = '';
+                if (lyricsState.status === 'loading' || lyricsState.status === 'searching') {
+                    text = t.lyricsLoading;
+                } else if (lyricsState.status === 'ready' && lyricsState.record) {
+                    text = t.lyricsReady
+                        .replace('{artist}', lyricsState.record.artistName || '')
+                        .replace('{title}', lyricsState.record.trackName || '');
+                } else if (lyricsState.status === 'candidates' && lyricsState.candidates) {
+                    text = t.lyricsCandidates.replace('{n}', String(lyricsState.candidates.length));
+                } else if (lyricsState.status === 'empty') {
+                    text = t.lyricsEmpty;
+                } else if (lyricsState.status === 'error') {
+                    text = t.lyricsError;
+                }
+                statusEl.textContent = text;
+            }
+
+            const list = $('lyrics-list');
+            if (list) {
+                list.innerHTML = '';
+                if (lyricsState.status === 'candidates' && lyricsState.candidates) {
+                    lyricsState.candidates.forEach(function (r) {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'lyrics-line lyrics-candidate';
+                        const left = document.createElement('span');
+                        const name = document.createElement('span');
+                        name.textContent = (r.trackName || '') + ' — ' + (r.artistName || '');
+                        const meta = document.createElement('span');
+                        meta.className = 'lyrics-candidate-meta';
+                        meta.textContent = [r.albumName || '', lyricsDurationText(r.duration)].filter(Boolean).join(' · ');
+                        left.appendChild(name);
+                        left.appendChild(meta);
+                        btn.appendChild(left);
+                        btn.addEventListener('click', function () { applyLyricsRecord(r); });
+                        list.appendChild(btn);
+                    });
+                } else {
+                    lyricsState.lines.forEach(function (lineText, i) {
+                        const selected = lyricsState.selection.indexOf(i) !== -1;
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'lyrics-line' + (selected ? ' is-selected' : '');
+                        btn.setAttribute('role', 'option');
+                        btn.setAttribute('aria-selected', selected ? 'true' : 'false');
+                        const textSpan = document.createElement('span');
+                        textSpan.textContent = lineText;
+                        btn.appendChild(textSpan);
+                        btn.insertAdjacentHTML('beforeend',
+                            '<svg class="lyrics-line-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>');
+                        btn.addEventListener('click', function () { toggleLyricLine(i); });
+                        list.appendChild(btn);
+                    });
+                }
+            }
+
+            const count = $('lyrics-count');
+            if (count) {
+                count.textContent = t.lyricsCount
+                    .replace('{n}', String(lyricsState.selection.length))
+                    .replace('{max}', String(LYRICS_MAX));
+            }
+            const clearBtn = $('btn-lyrics-clear');
+            if (clearBtn) clearBtn.disabled = !lyricsState.selection.length;
+        }
+
+        function openLyricsSheet() {
+            if (!currentTrackInfo) return;
+            const sheet = $('lyrics-sheet');
+            const scrim = $('lyrics-scrim');
+            if (!sheet || !scrim) return;
+            lyricsLastFocus = document.activeElement;
+            updateLyricsUI();
+            scrim.classList.add('is-open');
+            sheet.classList.add('is-open');
+            sheet.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('sheet-open');
+            const closeBtn = $('btn-lyrics-close');
+            if (closeBtn) closeBtn.focus();
+        }
+
+        function closeLyricsSheet() {
+            const sheet = $('lyrics-sheet');
+            const scrim = $('lyrics-scrim');
+            if (!sheet || !scrim) return;
+            scrim.classList.remove('is-open');
+            sheet.classList.remove('is-open');
+            sheet.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('sheet-open');
+            if (lyricsLastFocus && lyricsLastFocus.focus) lyricsLastFocus.focus();
+            lyricsLastFocus = null;
         }
 
         async function generateCard() {
@@ -1777,6 +2439,25 @@ button:disabled::after { display: none; }
                         }
                     });
                 });
+            });
+
+            const lyricsSearchInput = $('lyrics-search-input');
+            if (lyricsSearchInput) {
+                lyricsSearchInput.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter') { e.preventDefault(); searchLyricsManual(); }
+                });
+            }
+            document.addEventListener('keydown', function (e) {
+                const sheet = $('lyrics-sheet');
+                if (!sheet || !sheet.classList.contains('is-open')) return;
+                if (e.key === 'Escape') { e.preventDefault(); closeLyricsSheet(); return; }
+                if (e.key !== 'Tab') return;
+                const focusables = sheet.querySelectorAll('button:not([disabled]), input:not([disabled])');
+                if (!focusables.length) return;
+                const first = focusables[0];
+                const last = focusables[focusables.length - 1];
+                if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
             });
 
             changeLanguage();
